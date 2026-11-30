@@ -2,9 +2,10 @@
 /**
  * Pre-push script for product-catalog app.
  *
- * 1. Substitutes the real Amplify app ID into custom-roles.json so that
- *    the S3 trigger Lambda (which uses IAM auth) gets admin access to
- *    the AppSync API.
+ * 1. Writes custom-roles.json so that the Gen2 authenticated role gets admin access to
+ *    the Gen1 AppSync API. Once refactor moves the Gen1 identity pool into the Gen2 stack,
+ *    Gen1 clients receive credentials for that role, which the Gen1 API does not otherwise
+ *    know. Admin roles match on the exact role name, not a prefix.
  * 2. Sets the lowStockThreshold and secretsPathAmplifyAppId parameters
  *    in team-provider-info.json for the current environment so that
  *    `amplify push --yes` doesn't prompt for missing values.
@@ -15,6 +16,7 @@
 import fs from 'fs';
 import path from 'path';
 import { SSMClient, PutParameterCommand } from '@aws-sdk/client-ssm';
+import { gen2AuthRoleName } from './gen2-auth-role';
 
 function readAmplifyAppId(appPath: string): string {
   const metaPath = path.join(appPath, 'amplify', 'backend', 'amplify-meta.json');
@@ -36,9 +38,7 @@ function readDeploymentName(appPath: string): string {
 
 function updateCustomRoles(appPath: string, appName: string): void {
   const filePath = path.join(appPath, 'amplify', 'backend', 'api', 'productcatalog', 'custom-roles.json');
-  // Gen2 trims role name prefixes to 10 characters
-  const trimmedName = appName.slice(0, 10);
-  fs.writeFileSync(filePath, JSON.stringify({ adminRoleNames: [`amplify-${trimmedName}`] }, null, 2), 'utf-8');
+  fs.writeFileSync(filePath, JSON.stringify({ adminRoleNames: [gen2AuthRoleName(appName)] }, null, 2), 'utf-8');
 }
 
 function setFunctionParameters(appPath: string, envName: string, amplifyAppId: string): void {
