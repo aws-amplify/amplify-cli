@@ -280,9 +280,12 @@ function setAwsAccountCredentials {
         useChildAccountCredentials
     else
         echo "OSTYPE is $OSTYPE"
-        curl "https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip" -o "awscliv2.zip"
-        unzip -o awscliv2.zip >/dev/null
-        export PATH=$PATH:$(pwd)/aws/dist
+        # Install outside the repo: _scanArtifacts greps packages/amplify-e2e-tests/, and the AWS CLI's bundled
+        # example docs can contain the scan's mock value, which fails the scan.
+        AWS_CLI_INSTALL_DIR=/tmp/awscliv2
+        curl "https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip" -o "$AWS_CLI_INSTALL_DIR.zip"
+        unzip -o "$AWS_CLI_INSTALL_DIR.zip" -d "$AWS_CLI_INSTALL_DIR" >/dev/null
+        export PATH=$PATH:$AWS_CLI_INSTALL_DIR/aws/dist
         useChildAccountCredentials
     fi
 }
