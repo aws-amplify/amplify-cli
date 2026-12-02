@@ -1,12 +1,10 @@
 import { $TSContext, $TSObject, JSONUtilities } from '@aws-amplify/amplify-cli-core';
 import { printer } from '@aws-amplify/amplify-prompts';
 import * as fs from 'fs-extra';
-import { checkAdminRoleName, formatAdminRoleNamesWarning, IamLookups, printAdminRoleNamesWarning } from '../print-admin-role-names-warning';
-import { IAMClient } from '../aws-utils/aws-iam';
+import { formatAdminRoleNamesWarning, printAdminRoleNamesWarning } from '../print-admin-role-names-warning';
 
 jest.mock('@aws-amplify/amplify-prompts');
 jest.mock('fs-extra');
-jest.mock('../aws-utils/aws-iam', () => ({ IAMClient: { getInstance: jest.fn() } }));
 jest.mock('@aws-amplify/amplify-cli-core', () => ({
   ...(jest.requireActual('@aws-amplify/amplify-cli-core') as $TSObject),
   pathManager: {
@@ -19,94 +17,28 @@ const printerMock = printer as jest.Mocked<typeof printer>;
 const fsMock = fs as jest.Mocked<typeof fs>;
 const readJsonMock = JSONUtilities.readJson as jest.Mock;
 
-const lookups = (roles: string[], users: string[] = []): IamLookups => ({
-  roleExists: jest.fn(async (n: string) => roles.includes(n)),
-  userExists: jest.fn(async (n: string) => users.includes(n)),
-  listRoleNames: jest.fn(async () => roles),
-});
-
-describe('checkAdminRoleName', () => {
-  const roles = ['amplify-productcat-dev-123456-authRole', 'productcat-lambda-role-dev', 'Admin', 'exactRole'];
-
-  it('accepts an exact role name', async () => {
-    expect(await checkAdminRoleName('exactRole', lookups(roles))).toEqual({ kind: 'ok' });
-  });
-
-  it('accepts a role/session entry when the role exists', async () => {
-    expect(await checkAdminRoleName('Admin/some-session', lookups(roles))).toEqual({ kind: 'ok' });
-  });
-
-  it('checks the role name inside an sts assumed-role arn', async () => {
-    expect(await checkAdminRoleName('arn:aws:sts::111122223333:assumed-role/exactRole', lookups(roles))).toEqual({ kind: 'ok' });
-  });
-
-  it('skips other arns, which the API category already reports', async () => {
-    const iam = lookups(roles);
-    expect(await checkAdminRoleName('arn:aws:iam::111122223333:role/exactRole', iam)).toEqual({ kind: 'skipped' });
-    expect(iam.roleExists).not.toHaveBeenCalled();
-  });
-
-  it('reports an account id without calling IAM', async () => {
-    const iam = lookups(roles);
-    expect(await checkAdminRoleName('111122223333', iam)).toEqual({ kind: 'accountId' });
-    expect(iam.roleExists).not.toHaveBeenCalled();
-  });
-
-  it('lists the roles that contain a partial name', async () => {
-    expect(await checkAdminRoleName('productcat', lookups(roles))).toEqual({
-      kind: 'noMatch',
-      containingRoles: ['amplify-productcat-dev-123456-authRole', 'productcat-lambda-role-dev'],
-    });
-  });
-
-  it('reports an IAM user name', async () => {
-    expect(await checkAdminRoleName('ci-bot', lookups(roles, ['ci-bot']))).toEqual({ kind: 'iamUser' });
-  });
-
-  it('reports an entry that matches nothing', async () => {
-    expect(await checkAdminRoleName('unknown', lookups(roles))).toEqual({ kind: 'noMatch', containingRoles: [] });
-  });
-
-  it('skips the entry when the role lookup fails', async () => {
-    const iam = lookups(roles);
-    iam.roleExists = jest.fn(async () => undefined);
-    expect(await checkAdminRoleName('productcat', iam)).toEqual({ kind: 'skipped' });
-    expect(iam.listRoleNames).not.toHaveBeenCalled();
-  });
-});
-
 describe('formatAdminRoleNamesWarning', () => {
-  it('returns undefined when every entry is fine', () => {
-    expect(
-      formatAdminRoleNamesWarning([
-        { file: 'f', entry: 'a', check: { kind: 'ok' } },
-        { file: 'f', entry: 'b', check: { kind: 'skipped' } },
-      ]),
-    ).toBeUndefined();
+  it('returns undefined when no file has entries', () => {
+    expect(formatAdminRoleNamesWarning([])).toBeUndefined();
+    expect(formatAdminRoleNamesWarning([{ file: 'f', entries: [] }])).toBeUndefined();
   });
 
-  it('describes each problem entry', () => {
+  it('lists the entries of each file', () => {
     const text = formatAdminRoleNamesWarning([
-      { file: 'f', entry: 'ok', check: { kind: 'ok' } },
-      { file: 'f', entry: '111122223333', check: { kind: 'accountId' } },
-      { file: 'f', entry: 'ci-bot', check: { kind: 'iamUser' } },
-      { file: 'f', entry: 'productcat', check: { kind: 'noMatch', containingRoles: ['productcat-lambda-role-dev'] } },
+      { file: 'a/custom-roles.json', entries: ['roleA', 'roleB'] },
+      { file: 'b/custom-roles.json', entries: [] },
     ]);
-    expect(text).toContain('"111122223333" looks like an AWS account ID');
-    expect(text).toContain('"ci-bot" is an IAM user');
-    expect(text).toContain('"productcat" matches no role. Roles whose names contain it:');
-    expect(text).toContain('productcat-lambda-role-dev');
-    expect(text).not.toContain('"ok"');
+    expect(text).toContain('adminRoleNames entries must be exact IAM role names');
+    expect(text).toContain('Entries in a/custom-roles.json:\n  roleA\n  roleB');
+    expect(text).not.toContain('b/custom-roles.json');
   });
 });
 
 describe('printAdminRoleNamesWarning', () => {
   const context = { amplify: { getEnvInfo: () => ({ envName: 'dev' }) } } as unknown as $TSContext;
-  const send = jest.fn();
 
   beforeEach(() => {
     jest.clearAllMocks();
-    (IAMClient.getInstance as jest.Mock).mockResolvedValue({ client: { send } });
     fsMock.existsSync.mockReturnValue(true);
   });
 
@@ -114,34 +46,33 @@ describe('printAdminRoleNamesWarning', () => {
     fsMock.existsSync.mockReturnValue(false);
     await printAdminRoleNamesWarning(context, ['myapi']);
     expect(printerMock.warn).not.toHaveBeenCalled();
-    expect(IAMClient.getInstance).not.toHaveBeenCalled();
   });
 
-  it('substitutes ${env} and prints nothing for exact role names', async () => {
-    readJsonMock.mockReturnValue({ adminRoleNames: ['lambdaRole-${env}'] });
-    send.mockResolvedValue({});
-    await printAdminRoleNamesWarning(context, ['myapi']);
-    expect(send.mock.calls[0][0].input).toEqual({ RoleName: 'lambdaRole-dev' });
+  it('prints nothing when adminRoleNames is missing or empty', async () => {
+    readJsonMock.mockReturnValueOnce({}).mockReturnValueOnce({ adminRoleNames: [] });
+    await printAdminRoleNamesWarning(context, ['api1', 'api2']);
     expect(printerMock.warn).not.toHaveBeenCalled();
   });
 
-  it('warns about a partial name', async () => {
-    readJsonMock.mockReturnValue({ adminRoleNames: 'productcat' });
-    send.mockImplementation(async (cmd) => {
-      const name = cmd.constructor.name;
-      if (name === 'GetRoleCommand' || name === 'GetUserCommand') {
-        throw Object.assign(new Error('not found'), { name: 'NoSuchEntityException' });
-      }
-      return { Roles: [{ RoleName: 'productcat-lambda-role-dev' }], IsTruncated: false };
-    });
+  it('lists the entries with ${env} substituted', async () => {
+    readJsonMock.mockReturnValue({ adminRoleNames: ['lambdaRole-${env}', 'amplify-productcat'] });
     await printAdminRoleNamesWarning(context, ['myapi']);
-    expect(printerMock.warn).toHaveBeenCalledWith(expect.stringContaining('productcat-lambda-role-dev'));
+    expect(printerMock.warn).toHaveBeenCalledWith(
+      expect.stringContaining('backend/api/myapi/custom-roles.json:\n  lambdaRole-dev\n  amplify-productcat'),
+    );
   });
 
-  it('stays quiet when IAM calls are denied', async () => {
-    readJsonMock.mockReturnValue({ adminRoleNames: ['productcat'] });
-    send.mockRejectedValue(Object.assign(new Error('denied'), { name: 'AccessDenied' }));
+  it('accepts a single string entry', async () => {
+    readJsonMock.mockReturnValue({ adminRoleNames: 'onlyRole' });
     await printAdminRoleNamesWarning(context, ['myapi']);
+    expect(printerMock.warn).toHaveBeenCalledWith(expect.stringContaining('  onlyRole'));
+  });
+
+  it('never throws when reading the file fails', async () => {
+    readJsonMock.mockImplementation(() => {
+      throw new Error('bad json');
+    });
+    await expect(printAdminRoleNamesWarning(context, ['myapi'])).resolves.toBeUndefined();
     expect(printerMock.warn).not.toHaveBeenCalled();
   });
 });
