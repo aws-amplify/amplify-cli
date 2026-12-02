@@ -1,6 +1,9 @@
 import { $TSAny, $TSContext } from '@aws-amplify/amplify-cli-core';
 import { ManuallyTimedCodePath } from '@aws-amplify/amplify-cli-core';
+import { prompter } from '@aws-amplify/amplify-prompts';
 import { pushResources } from '../extensions/amplify-helpers/push-resources';
+import { showResourceTable } from '../extensions/amplify-helpers/resource-status';
+import { printAdminRoleNamesWarning } from '../extensions/amplify-helpers/print-admin-role-names-warning';
 
 jest.mock('@aws-amplify/amplify-cli-core', () => ({
   ...(jest.requireActual('@aws-amplify/amplify-cli-core') as $TSAny),
@@ -14,6 +17,13 @@ jest.mock('@aws-amplify/amplify-category-custom', () => ({ generateDependentReso
 // this method also returns if there are resources to be created or updated
 jest.mock('../extensions/amplify-helpers/resource-status', () => ({
   showResourceTable: jest.fn().mockReturnValue(Promise.resolve(false)),
+}));
+jest.mock('../extensions/amplify-helpers/print-admin-role-names-warning', () => ({ printAdminRoleNamesWarning: jest.fn() }));
+jest.mock('../utils/verify-expected-env-params', () => ({ verifyExpectedEnvParams: jest.fn() }));
+jest.mock('../extensions/amplify-helpers/auto-updates', () => ({ showBuildDirChangesMessage: jest.fn() }));
+jest.mock('@aws-amplify/amplify-prompts', () => ({
+  ...(jest.requireActual('@aws-amplify/amplify-prompts') as $TSAny),
+  prompter: { yesOrNo: jest.fn() },
 }));
 
 const mockContext = {
@@ -47,5 +57,30 @@ describe('push resources', () => {
     expect(mockContext.usageData.stopCodePathTimer).toBeCalledWith(ManuallyTimedCodePath.PUSH_TRANSFORM);
     expect(mockContext.usageData.startCodePathTimer).toBeCalledTimes(1);
     expect(mockContext.usageData.stopCodePathTimer).toBeCalledTimes(1);
+  });
+
+  it('prints the custom-roles.json warning for pushed GraphQL APIs before the confirmation prompt', async () => {
+    const calls: string[] = [];
+    (showResourceTable as jest.Mock).mockResolvedValueOnce(true);
+    (mockContext.amplify.getResourceStatus as jest.Mock).mockImplementation(async (category?: string) => ({
+      allResources: [],
+      resourcesToBeCreated: [{ category: 'api', service: 'AppSync', resourceName: 'newApi' }],
+      resourcesToBeUpdated: [
+        { category: 'api', service: 'AppSync', resourceName: 'changedApi' },
+        { category: 'api', service: 'API Gateway', resourceName: 'restApi' },
+      ].filter(() => category === 'api'),
+    }));
+    (printAdminRoleNamesWarning as jest.Mock).mockImplementationOnce(async () => {
+      calls.push('warning');
+    });
+    (prompter.yesOrNo as jest.Mock).mockImplementationOnce(async () => {
+      calls.push('prompt');
+      throw new Error('stop after prompt');
+    });
+
+    await expect(pushResources(mockContext, 'api')).rejects.toThrow('stop after prompt');
+    expect(printAdminRoleNamesWarning).toHaveBeenCalledWith(mockContext, ['newApi', 'changedApi']);
+    expect(calls).toEqual(['warning', 'prompt']);
+    (mockContext.amplify.getResourceStatus as jest.Mock).mockResolvedValue({ resourcesToBeCreated: [], resourcesToBeUpdated: [] });
   });
 });

@@ -78,7 +78,6 @@ import { buildOverridesEnabledResources } from './build-override-enabled-resourc
 import { deleteEnvironmentParametersForResources } from './utils/ssm-utils/delete-ssm-parameters';
 import { invokePostPushAnalyticsUpdate } from './plugin-client-api-analytics';
 import { printCdkMigrationWarning } from './print-cdk-migration-warning';
-import { printAdminRoleNamesWarning } from './print-admin-role-names-warning';
 import { minifyJSONFile } from './utils/minify-json';
 import { handleCloudFormationError } from './cloud-formation-error-handler';
 import { handleCommonSdkError } from './handle-common-sdk-errors';
@@ -215,14 +214,6 @@ export const run = async (context: $TSContext, resourceDefinition: $TSObject, re
 
     // print cdk migration warning
     await printCdkMigrationWarning(context);
-
-    // warn about custom-roles.json adminRoleNames entries that are not exact IAM role names
-    await printAdminRoleNamesWarning(
-      context,
-      appSyncAPIPresent
-        .filter((r: { category: string }) => r.category === AmplifyCategories.API)
-        .map((r: { resourceName: string }) => r.resourceName),
-    );
 
     // Removed api transformation to generate resources before starting deploy/
 

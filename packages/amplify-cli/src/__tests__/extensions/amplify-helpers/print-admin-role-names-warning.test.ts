@@ -1,7 +1,10 @@
 import { $TSContext, $TSObject, JSONUtilities } from '@aws-amplify/amplify-cli-core';
 import { printer } from '@aws-amplify/amplify-prompts';
 import * as fs from 'fs-extra';
-import { formatAdminRoleNamesWarning, printAdminRoleNamesWarning } from '../print-admin-role-names-warning';
+import {
+  formatAdminRoleNamesWarning,
+  printAdminRoleNamesWarning,
+} from '../../../extensions/amplify-helpers/print-admin-role-names-warning';
 
 jest.mock('@aws-amplify/amplify-prompts');
 jest.mock('fs-extra');
