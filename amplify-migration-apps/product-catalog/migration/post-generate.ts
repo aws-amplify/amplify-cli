@@ -10,15 +10,15 @@
  * 4. Update lowstockproducts/resource.ts to use secret() instead of hardcoded SSM path
  * 5. Convert S3Trigger function from CommonJS to ESM
  * 6. Update frontend import from amplifyconfiguration.json to amplify_outputs.json
- * 7. Pin the Gen2 authenticated role name (see gen2-auth-role.ts) so that pre-push can list it
- *    in custom-roles.json. The Gen1 API only accepts admin roles by exact role name.
+ * 7. Name the Gen2 authenticated role after the app and branch (see gen2-auth-role.ts) so that
+ *    pre-push can list it in custom-roles.json. The Gen1 API only accepts admin roles by exact role name.
  */
 
 import { execSync } from 'child_process';
 import fs from 'fs/promises';
 import fsSync from 'fs';
 import path from 'path';
-import { gen2AuthRoleName } from './gen2-auth-role';
+import { gen2AuthRoleNameStatement } from './gen2-auth-role';
 
 function resolveTargetBranch(): string {
   if (process.env.AWS_BRANCH) {
@@ -109,7 +109,7 @@ async function pinGen2AuthenticatedRoleName(appPath: string): Promise<void> {
 
   const importLine = "import { CfnRole } from 'aws-cdk-lib/aws-iam';\n";
   const anchor = 'auth.applyEscapeHatches(backend);\n';
-  const statement = `(backend.auth.resources.authenticatedUserIamRole.node.defaultChild as CfnRole).roleName = '${gen2AuthRoleName(packageJson.name)}';\n`;
+  const statement = gen2AuthRoleNameStatement(packageJson.name);
 
   if (!content.includes(anchor)) {
     throw new Error(`Expected '${anchor.trim()}' in ${backendPath}`);

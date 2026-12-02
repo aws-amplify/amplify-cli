@@ -71,11 +71,16 @@ describe('printAdminRoleNamesWarning', () => {
     expect(printerMock.warn).toHaveBeenCalledWith(expect.stringContaining('  onlyRole'));
   });
 
-  it('never throws when reading the file fails', async () => {
-    readJsonMock.mockImplementation(() => {
-      throw new Error('bad json');
-    });
-    await expect(printAdminRoleNamesWarning(context, ['myapi'])).resolves.toBeUndefined();
-    expect(printerMock.warn).not.toHaveBeenCalled();
+  it('skips only the malformed file and still warns for the others', async () => {
+    readJsonMock
+      .mockImplementationOnce(() => {
+        throw new Error('bad json');
+      })
+      .mockImplementationOnce(() => ({ adminRoleNames: ['goodRole'] }));
+    await expect(printAdminRoleNamesWarning(context, ['brokenApi', 'goodApi'])).resolves.toBeUndefined();
+    expect(printerMock.warn).toHaveBeenCalledTimes(1);
+    const text = printerMock.warn.mock.calls[0][0] as string;
+    expect(text).toContain('backend/api/goodApi/custom-roles.json:\n  goodRole');
+    expect(text).not.toContain('brokenApi');
   });
 });

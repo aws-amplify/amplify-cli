@@ -36,9 +36,10 @@ function readDeploymentName(appPath: string): string {
   return packageJson.name as string;
 }
 
-function updateCustomRoles(appPath: string, appName: string): void {
+// The Gen2 branch for Gen1 environment <env> is gen2-<env>, as in the README and the e2e harness.
+function updateCustomRoles(appPath: string, appName: string, envName: string): void {
   const filePath = path.join(appPath, 'amplify', 'backend', 'api', 'productcatalog', 'custom-roles.json');
-  fs.writeFileSync(filePath, JSON.stringify({ adminRoleNames: [gen2AuthRoleName(appName)] }, null, 2), 'utf-8');
+  fs.writeFileSync(filePath, JSON.stringify({ adminRoleNames: [gen2AuthRoleName(appName, `gen2-${envName}`)] }, null, 2), 'utf-8');
 }
 
 function setFunctionParameters(appPath: string, envName: string, amplifyAppId: string): void {
@@ -75,7 +76,7 @@ async function main(): Promise<void> {
   const envName = readEnvName(appPath);
   const appName = readDeploymentName(appPath);
 
-  updateCustomRoles(appPath, appName);
+  updateCustomRoles(appPath, appName, envName);
   setFunctionParameters(appPath, envName, amplifyAppId);
   await createGen1Secret(amplifyAppId, envName);
 }

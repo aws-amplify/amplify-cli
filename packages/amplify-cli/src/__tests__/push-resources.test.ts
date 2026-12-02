@@ -80,7 +80,26 @@ describe('push resources', () => {
 
     await expect(pushResources(mockContext, 'api')).rejects.toThrow('stop after prompt');
     expect(printAdminRoleNamesWarning).toHaveBeenCalledWith(mockContext, ['newApi', 'changedApi']);
+    expect(mockContext.amplify.getResourceStatus).toHaveBeenCalledWith('api', undefined, undefined, undefined);
     expect(calls).toEqual(['warning', 'prompt']);
+    (mockContext.amplify.getResourceStatus as jest.Mock).mockResolvedValue({ resourcesToBeCreated: [], resourcesToBeUpdated: [] });
+  });
+
+  it('passes the push scope through, so pushing a function does not warn about APIs', async () => {
+    (showResourceTable as jest.Mock).mockResolvedValueOnce(true);
+    (mockContext.amplify.getResourceStatus as jest.Mock).mockImplementation(async (category?: string) => ({
+      allResources: [],
+      resourcesToBeCreated: [],
+      resourcesToBeUpdated:
+        category === 'function'
+          ? [{ category: 'function', service: 'Lambda', resourceName: 'F' }]
+          : [{ category: 'api', service: 'AppSync', resourceName: 'otherApi' }],
+    }));
+    (prompter.yesOrNo as jest.Mock).mockRejectedValueOnce(new Error('stop after prompt'));
+
+    await expect(pushResources(mockContext, 'function', 'F')).rejects.toThrow('stop after prompt');
+    expect(mockContext.amplify.getResourceStatus).toHaveBeenCalledWith('function', 'F', undefined, undefined);
+    expect(printAdminRoleNamesWarning).toHaveBeenCalledWith(mockContext, []);
     (mockContext.amplify.getResourceStatus as jest.Mock).mockResolvedValue({ resourcesToBeCreated: [], resourcesToBeUpdated: [] });
   });
 });

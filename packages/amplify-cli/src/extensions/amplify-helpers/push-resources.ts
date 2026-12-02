@@ -24,13 +24,27 @@ import { verifyExpectedEnvParams } from '../../utils/verify-expected-env-params'
 import { printAdminRoleNamesWarning } from './print-admin-role-names-warning';
 
 /**
- * Names of the GraphQL APIs this push will deploy: created and updated ones, or all of them for a forced push or rebuild.
+ * Names of the GraphQL APIs this push will deploy: created and updated ones within the push scope
+ * (category, resource name, filtered resources), or all of them in scope for a forced push or rebuild.
  */
-const getGraphQLApisToPush = async (context: $TSContext, rebuild: boolean): Promise<string[]> => {
+const getGraphQLApisToPush = async (
+  context: $TSContext,
+  rebuild: boolean,
+  category?: string,
+  resourceName?: string,
+  filteredResources?: { category: string; resourceName: string }[],
+): Promise<string[]> => {
   try {
-    const { allResources, resourcesToBeCreated, resourcesToBeUpdated } = await context.amplify.getResourceStatus('api');
+    const { allResources, resourcesToBeCreated, resourcesToBeUpdated } = await context.amplify.getResourceStatus(
+      category,
+      resourceName,
+      undefined,
+      filteredResources,
+    );
     const resources = context.exeInfo?.forcePush || rebuild ? allResources : [...resourcesToBeCreated, ...resourcesToBeUpdated];
-    return resources.filter((r: { service?: string }) => r.service === 'AppSync').map((r: { resourceName: string }) => r.resourceName);
+    return resources
+      .filter((r: { category?: string; service?: string }) => r.category === 'api' && r.service === 'AppSync')
+      .map((r: { resourceName: string }) => r.resourceName);
   } catch (e) {
     return [];
   }
@@ -109,7 +123,7 @@ export const pushResources = async (
   await verifyExpectedEnvParams(context, category, resourceName);
 
   // shown before the confirmation prompt so the push can be cancelled after reading it
-  await printAdminRoleNamesWarning(context, await getGraphQLApisToPush(context, rebuild));
+  await printAdminRoleNamesWarning(context, await getGraphQLApisToPush(context, rebuild, category, resourceName, filteredResources));
 
   // rebuild has an upstream confirmation prompt so no need to prompt again here
   let continueToPush = !!context?.exeInfo?.inputParams?.yes || rebuild;

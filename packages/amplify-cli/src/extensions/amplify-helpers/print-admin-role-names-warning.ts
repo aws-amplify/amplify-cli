@@ -30,10 +30,15 @@ export const formatAdminRoleNamesWarning = (entriesByFile: { file: string; entri
  * Advisory only: it never fails the push.
  */
 export const printAdminRoleNamesWarning = async (context: $TSContext, apiResourceNames: string[]): Promise<void> => {
+  let envName: string;
   try {
-    const envName = context.amplify.getEnvInfo().envName;
-    const entriesByFile: { file: string; entries: string[] }[] = [];
-    for (const apiResourceName of apiResourceNames) {
+    envName = context.amplify.getEnvInfo().envName;
+  } catch (e) {
+    return;
+  }
+  const entriesByFile: { file: string; entries: string[] }[] = [];
+  for (const apiResourceName of apiResourceNames) {
+    try {
       const file = path.join(
         pathManager.getResourceDirectoryPath(undefined, AmplifyCategories.API, apiResourceName),
         CUSTOM_ROLES_FILE_NAME,
@@ -47,14 +52,14 @@ export const printAdminRoleNamesWarning = async (context: $TSContext, apiResourc
         file,
         entries: names.filter((n): n is string => typeof n === 'string').map((n) => n.replace(ENV_PLACEHOLDER_PATTERN, envName)),
       });
+    } catch (e) {
+      // a malformed custom-roles.json skips only that API; advisory only, never fail the push
     }
-    const warning = formatAdminRoleNamesWarning(entriesByFile);
-    if (warning) {
-      printer.blankLine();
-      printer.warn(warning);
-      printer.blankLine();
-    }
-  } catch (e) {
-    // advisory only; never fail the push
+  }
+  const warning = formatAdminRoleNamesWarning(entriesByFile);
+  if (warning) {
+    printer.blankLine();
+    printer.warn(warning);
+    printer.blankLine();
   }
 };

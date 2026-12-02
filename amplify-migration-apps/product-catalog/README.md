@@ -204,16 +204,7 @@ You can access the following resource attributes as environment variables from y
 npm run configure
 ```
 
-On the AWS Amplify console, locate the application id.
-
-![](./images/gen1-app-id.png)
-
-**Edit in `./amplify/backend/api/productcatalog/custom-roles.json`:**
-
-```diff
-- "amplify-${appId}"
-+ "amplify-<app-id>"
-```
+`./amplify/backend/api/productcatalog/custom-roles.json` lists `amplify-product-catalog-gen2-${env}-gen2-auth` as an admin role. This is the exact name of the Gen2 authenticated role on the `gen2-<env>` branch (`npm run post-generate` sets it in `amplify/backend.ts`). After refactor, Gen1 clients get credentials for that role, so the Gen1 API has to accept it. Admin roles match on the exact role name. If you use a different Gen2 branch name, change `gen2-${env}` to it.
 
 ## Deploy Backend
 
