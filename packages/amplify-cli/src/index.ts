@@ -273,4 +273,4 @@ export const executeAmplifyCommand = async (context: Context): Promise<void> => 
   }
 };
 
-// bump version to 14.6.1
+// bump version to 14.7.0
