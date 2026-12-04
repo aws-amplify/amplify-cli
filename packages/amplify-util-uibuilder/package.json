@@ -1,6 +1,6 @@
 {
   "name": "@aws-amplify/amplify-util-uibuilder",
-  "version": "1.14.29",
+  "version": "1.14.30",
   "description": "",
   "main": "lib/index.js",
   "scripts": {

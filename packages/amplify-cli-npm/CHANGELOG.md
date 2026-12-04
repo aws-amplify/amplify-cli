@@ -3,6 +3,17 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [14.7.0](https://github.com/aws-amplify/amplify-cli/compare/@aws-amplify/cli@14.6.1...@aws-amplify/cli@14.7.0) (2026-12-04)
+
+
+### Features
+
+* bump version ([#15019](https://github.com/aws-amplify/amplify-cli/issues/15019)) ([1090677](https://github.com/aws-amplify/amplify-cli/commit/10906779e79cea91b7f08b6b022ab8ab3e69d48b))
+
+
+
+
+
 ## [14.6.1](https://github.com/aws-amplify/amplify-cli/compare/@aws-amplify/cli@14.6.0...@aws-amplify/cli@14.6.1) (2026-11-25)
 
 **Note:** Version bump only for package @aws-amplify/cli
