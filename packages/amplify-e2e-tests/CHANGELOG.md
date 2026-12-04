@@ -3,6 +3,25 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [4.11.22](https://github.com/aws-amplify/amplify-cli/compare/amplify-e2e-tests@4.11.21...amplify-e2e-tests@4.11.22) (2026-12-04)
+
+
+### Bug Fixes
+
+* **cli-internal:** bump amplify-category-api gen1 deps to 5.15.8 ([#15012](https://github.com/aws-amplify/amplify-cli/issues/15012)) ([6ec2d59](https://github.com/aws-amplify/amplify-cli/commit/6ec2d59d6f3c42ae72163d77bc59314a5c56465d))
+
+
+
+
+
+## [4.11.21](https://github.com/aws-amplify/amplify-cli/compare/amplify-e2e-tests@4.11.20...amplify-e2e-tests@4.11.21) (2026-11-25)
+
+**Note:** Version bump only for package amplify-e2e-tests
+
+
+
+
+
 ## [4.11.20](https://github.com/aws-amplify/amplify-cli/compare/amplify-e2e-tests@4.11.19...amplify-e2e-tests@4.11.20) (2026-11-10)
 
 
