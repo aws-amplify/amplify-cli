@@ -3,6 +3,17 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [1.1.4-rc.360fc9c58b2ba8f.0](https://github.com/aws-amplify/amplify-cli/compare/@aws-amplify/amplify-e2e-gen2-migration@1.1.3...@aws-amplify/amplify-e2e-gen2-migration@1.1.4-rc.360fc9c58b2ba8f.0) (2026-12-04)
+
+
+### Bug Fixes
+
+* **cli-internal:** bump amplify-category-api gen1 deps to 5.15.8 ([#15012](https://github.com/aws-amplify/amplify-cli/issues/15012)) ([6ec2d59](https://github.com/aws-amplify/amplify-cli/commit/6ec2d59d6f3c42ae72163d77bc59314a5c56465d))
+
+
+
+
+
 ## [1.1.3](https://github.com/aws-amplify/amplify-cli/compare/@aws-amplify/amplify-e2e-gen2-migration@1.1.2...@aws-amplify/amplify-e2e-gen2-migration@1.1.3) (2026-11-25)
 
 **Note:** Version bump only for package @aws-amplify/amplify-e2e-gen2-migration
