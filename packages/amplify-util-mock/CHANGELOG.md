@@ -3,6 +3,33 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [5.10.33](https://github.com/aws-amplify/amplify-cli/compare/@aws-amplify/amplify-util-mock@5.10.32...@aws-amplify/amplify-util-mock@5.10.33) (2026-12-04)
+
+
+### Bug Fixes
+
+* **cli-internal:** bump amplify-category-api gen1 deps to 5.15.8 ([#15012](https://github.com/aws-amplify/amplify-cli/issues/15012)) ([6ec2d59](https://github.com/aws-amplify/amplify-cli/commit/6ec2d59d6f3c42ae72163d77bc59314a5c56465d))
+
+
+
+
+
+## [5.10.32](https://github.com/aws-amplify/amplify-cli/compare/@aws-amplify/amplify-util-mock@5.10.31...@aws-amplify/amplify-util-mock@5.10.32) (2026-11-25)
+
+**Note:** Version bump only for package @aws-amplify/amplify-util-mock
+
+
+
+
+
+## [5.10.31](https://github.com/aws-amplify/amplify-cli/compare/@aws-amplify/amplify-util-mock@5.10.30...@aws-amplify/amplify-util-mock@5.10.31) (2026-11-10)
+
+**Note:** Version bump only for package @aws-amplify/amplify-util-mock
+
+
+
+
+
 ## [5.10.30](https://github.com/aws-amplify/amplify-cli/compare/@aws-amplify/amplify-util-mock@5.10.29...@aws-amplify/amplify-util-mock@5.10.30) (2026-06-25)
 
 **Note:** Version bump only for package @aws-amplify/amplify-util-mock
