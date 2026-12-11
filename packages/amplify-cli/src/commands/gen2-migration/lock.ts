@@ -23,6 +23,9 @@ const GEN2_MIGRATION_ENVIRONMENT_NAME = 'GEN2_MIGRATION_ENVIRONMENT_NAME';
 const DYNAMO_DELETION_PROTECTION_PROPERTY = 'DeletionProtectionEnabled';
 const DYNAMO_RESOURCE_TYPE = 'AWS::DynamoDB::Table';
 
+// The DataStore sync table is created directly in the API stack rather than in a per-model nested stack.
+const DATASTORE_TABLE_PREFIX = 'AmplifyDataStore';
+
 const LOCK_STATEMENT = {
   Effect: 'Deny',
   Action: 'Update:*',
@@ -124,6 +127,9 @@ export class AmplifyMigrationLockStep extends AmplifyMigrationStep {
           const apiNestedStacks = await this.listNestedStack(apiStackId);
           for (const tableName of await this.dynamoTableNames()) {
             const modelName = tableName.split('-')[0];
+            if (modelName === DATASTORE_TABLE_PREFIX) {
+              continue;
+            }
             this.logger.push(modelName);
             const tableStackId = this.findNestedStack(apiNestedStacks, modelName);
             operations.push(...(await this.retainResource(resource, tableStackId)));
