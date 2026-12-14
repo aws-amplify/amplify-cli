@@ -3,6 +3,7 @@ import { $TSContext } from '@aws-amplify/amplify-cli-core';
 import { SetStackPolicyCommand } from '@aws-sdk/client-cloudformation';
 import { UpdateAppCommand } from '@aws-sdk/client-amplify';
 import { paginateListTables } from '@aws-sdk/client-dynamodb';
+import { printer } from '@aws-amplify/amplify-prompts';
 import { SpinningLogger } from '../../../commands/gen2-migration/_common/spinning-logger';
 import { Gen1App } from '../../../commands/gen2-migration/_common/gen1-app';
 import { AmplifyGen2MigrationValidations } from '../../../commands/gen2-migration/_common/validations';
@@ -138,7 +139,13 @@ describe('AmplifyMigrationLockStep', () => {
       setupForwardPlanningMocks();
       mockCfnSend.mockResolvedValueOnce({ StackPolicyBody: undefined });
 
-      await expect(lockStep.forward()).resolves.toBeDefined();
+      const plan = await lockStep.forward();
+      await plan.describe();
+
+      const described = (printer.info as jest.Mock).mock.calls.map(([line]: [string]) => line).join('\n');
+      expect(described).toContain("in 'model-stack-1'");
+      expect(described).toContain("in 'model-stack-2'");
+      expect(described.match(/Set Retain policies/g)).toHaveLength(2);
     });
   });
 
