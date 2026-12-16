@@ -1,5 +1,25 @@
 import * as path from 'path';
 
+export class StorageAccessDeniedError extends Error {
+  constructor() {
+    super('Access Denied');
+    this.name = 'StorageAccessDeniedError';
+  }
+}
+
+export const isStorageAccessDeniedError = (error: unknown): error is StorageAccessDeniedError => error instanceof StorageAccessDeniedError;
+
+/**
+ * Throws when the resolved file path is not inside the storage root directory.
+ */
+export function assertPathWithinRoot(resolvedPath: string, rootDir: string): void {
+  const normalizedRoot = path.resolve(rootDir);
+  const normalizedPath = path.resolve(resolvedPath);
+  if (normalizedPath !== normalizedRoot && !normalizedPath.startsWith(normalizedRoot + path.sep)) {
+    throw new StorageAccessDeniedError();
+  }
+}
+
 // parse the request url to get the path and storing in the request.params.path  with the prefix if present
 
 export function parseUrl(request, route: string) {
@@ -21,15 +41,17 @@ export function parseUrl(request, route: string) {
     request.params.path = path.normalize(path.join(request.params.path, temp[0].split('?')[0]));
   }
 
+  // After normalization a '..' segment can only remain at the start, which means the path leaves the storage root.
+  if (request.params.path.split(path.sep).includes('..')) {
+    throw new StorageAccessDeniedError();
+  }
+
   if (request.params.path[0] == '/' || request.params.path[0] == '.') {
     request.params.path = request.params.path.substring(1);
   }
 
-  // Sanitize path traversal: reject any path that would escape the storage root.
-  // After all normalization, the path must not contain '..' segments.
-  const normalized = path.normalize(request.params.path);
-  if (normalized.startsWith('..') || path.isAbsolute(normalized)) {
-    request.params.path = path.basename(normalized);
+  if (path.isAbsolute(request.params.path)) {
+    throw new StorageAccessDeniedError();
   }
 
   // changing file path by removing invalid file path characters for windows
