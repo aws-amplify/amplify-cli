@@ -42,6 +42,28 @@ describe('StorageServer path handling', () => {
     expect(fs.readFileSync(path.join(rootDir, fs.readdirSync(rootDir)[0], 'object.txt'), 'utf8')).toBe('hello');
   });
 
+  describe('response locations', () => {
+    it('includes the upload id in the location of a completed multipart upload', async () => {
+      const initiate = await request('POST', '/test-bucket/big.bin?uploads');
+      const uploadId = /<UploadId>([^<]+)<\/UploadId>/.exec(await initiate.text())?.[1];
+      expect(uploadId).toBeDefined();
+
+      expect((await request('PUT', `/test-bucket/big.bin?partNumber=1&uploadId=${uploadId}`, 'part')).status).toBe(200);
+      const complete = await request('POST', `/test-bucket/big.bin?uploadId=${uploadId}`);
+
+      expect(complete.status).toBe(200);
+      expect(await complete.text()).toContain(`<Location>/test-bucket/big.bin?uploadId=${uploadId}</Location>`);
+      expect(fs.readFileSync(path.join(rootDir, 'big.bin'), 'utf8')).toBe('part');
+    });
+
+    it('returns the object path as the location of a plain POST', async () => {
+      const response = await request('POST', '/test-bucket/folder/object.txt', 'hello');
+
+      expect(response.status).toBe(200);
+      expect(await response.text()).toContain('<Location>/test-bucket/folder/object.txt</Location>');
+    });
+  });
+
   describe('requests that resolve outside the storage root', () => {
     const outsidePrefix = '?prefix=../..';
 
