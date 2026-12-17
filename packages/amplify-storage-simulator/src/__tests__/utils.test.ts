@@ -35,6 +35,23 @@ describe('parseUrl', () => {
     expect(request.params.path).toBe('folder/object.txt');
   });
 
+  it('keeps the query string on the normalized request url', () => {
+    const request = buildRequest('/test-bucket//folder/object.txt?uploadId=abc&versionId=../../x');
+
+    parseUrl(request, route);
+
+    expect(request.url).toBe('/test-bucket/folder/object.txt?uploadId=abc&versionId=../../x');
+  });
+
+  it('decodes the path of the request url', () => {
+    const request = buildRequest('/test-bucket/folder/my%20object.txt');
+
+    parseUrl(request, route);
+
+    expect(request.url).toBe('/test-bucket/folder/my object.txt');
+    expect(request.params.path).toBe('folder/my object.txt');
+  });
+
   it('applies a prefix that stays inside the bucket', () => {
     const request = buildRequest('/test-bucket/object.txt?prefix=folder', { prefix: 'folder' });
 

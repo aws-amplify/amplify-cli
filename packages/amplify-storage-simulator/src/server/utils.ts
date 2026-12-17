@@ -23,10 +23,12 @@ export function assertPathWithinRoot(resolvedPath: string, rootDir: string): voi
 // parse the request url to get the path and storing in the request.params.path  with the prefix if present
 
 export function parseUrl(request, route: string) {
-  // Strip query string BEFORE normalizing the URL to prevent path.normalize
-  // from treating query parameter values (e.g. ?prefix=../../) as path segments
-  const urlWithoutQuery = request.url.split('?')[0];
-  request.url = path.normalize(decodeURIComponent(urlWithoutQuery));
+  // Normalize only the path part: path.normalize would otherwise treat '..' in query parameter values
+  // (e.g. ?prefix=../../) as path segments. The query string is appended back unchanged.
+  const queryStart = request.url.indexOf('?');
+  const urlPath = queryStart === -1 ? request.url : request.url.slice(0, queryStart);
+  const urlQuery = queryStart === -1 ? '' : request.url.slice(queryStart);
+  request.url = path.normalize(decodeURIComponent(urlPath)) + urlQuery;
   const temp = request.url.split(route);
   request.params.path = '';
 
