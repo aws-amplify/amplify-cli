@@ -1,9 +1,34 @@
 import * as path from 'path';
 
+export class StorageAccessDeniedError extends Error {
+  constructor() {
+    super('Access Denied');
+    this.name = 'StorageAccessDeniedError';
+  }
+}
+
+export const isStorageAccessDeniedError = (error: unknown): error is StorageAccessDeniedError => error instanceof StorageAccessDeniedError;
+
+/**
+ * Throws when the resolved file path is not inside the storage root directory.
+ */
+export function assertPathWithinRoot(resolvedPath: string, rootDir: string): void {
+  const normalizedRoot = path.resolve(rootDir);
+  const normalizedPath = path.resolve(resolvedPath);
+  if (normalizedPath !== normalizedRoot && !normalizedPath.startsWith(normalizedRoot + path.sep)) {
+    throw new StorageAccessDeniedError();
+  }
+}
+
 // parse the request url to get the path and storing in the request.params.path  with the prefix if present
 
 export function parseUrl(request, route: string) {
-  request.url = path.normalize(decodeURIComponent(request.url));
+  // Normalize only the path part: path.normalize would otherwise treat '..' in query parameter values
+  // (e.g. ?prefix=../../) as path segments. The query string is appended back unchanged.
+  const queryStart = request.url.indexOf('?');
+  const urlPath = queryStart === -1 ? request.url : request.url.slice(0, queryStart);
+  const urlQuery = queryStart === -1 ? '' : request.url.slice(queryStart);
+  request.url = path.normalize(decodeURIComponent(urlPath)) + urlQuery;
   const temp = request.url.split(route);
   request.params.path = '';
 
@@ -18,8 +43,17 @@ export function parseUrl(request, route: string) {
     request.params.path = path.normalize(path.join(request.params.path, temp[0].split('?')[0]));
   }
 
+  // After normalization a '..' segment can only remain at the start, which means the path leaves the storage root.
+  if (request.params.path.split(path.sep).includes('..')) {
+    throw new StorageAccessDeniedError();
+  }
+
   if (request.params.path[0] == '/' || request.params.path[0] == '.') {
     request.params.path = request.params.path.substring(1);
+  }
+
+  if (path.isAbsolute(request.params.path)) {
+    throw new StorageAccessDeniedError();
   }
 
   // changing file path by removing invalid file path characters for windows
