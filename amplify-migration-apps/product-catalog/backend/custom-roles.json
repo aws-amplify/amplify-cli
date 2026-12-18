@@ -1,5 +1,5 @@
 {
   "adminRoleNames": [
-    "amplify-${appId}"
+    "amplify-product-catalog-gen2-${env}-gen2-auth"
   ]
 }

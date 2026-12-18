@@ -110,13 +110,14 @@ export class StorageServer extends EventEmitter {
         await this.handleRequestDelete(request, response);
       }
     } catch (err) {
+      const accessDenied = util.isStorageAccessDeniedError(err);
       response.set('Content-Type', 'text/xml');
-      response.status(500);
+      response.status(accessDenied ? 403 : 500);
       response.send(
         o2x({
           '?xml version="1.0" encoding="utf-8"?': null,
           Error: {
-            Code: 'InternalServerException',
+            Code: accessDenied ? 'AccessDenied' : 'InternalServerException',
             Message: err.message,
           },
         }),
@@ -126,6 +127,7 @@ export class StorageServer extends EventEmitter {
 
   private async handleRequestGet(request, response) {
     const filePath = path.normalize(path.join(this.localDirectoryPath, request.params.path));
+    util.assertPathWithinRoot(filePath, this.localDirectoryPath);
     if (fs.existsSync(filePath) && !fs.statSync(filePath).isDirectory()) {
       fs.readFile(filePath, (err, data) => {
         if (err) {
@@ -173,6 +175,7 @@ export class StorageServer extends EventEmitter {
     let keyCount = 0;
     // getting folders recursively
     const dirPath = path.normalize(path.join(this.localDirectoryPath, request.params.path));
+    util.assertPathWithinRoot(dirPath, this.localDirectoryPath);
 
     const files = globSync('**/*', {
       cwd: dirPath,
@@ -228,6 +231,7 @@ export class StorageServer extends EventEmitter {
 
   private async handleRequestDelete(request, response) {
     const filePath = path.join(this.localDirectoryPath, request.params.path);
+    util.assertPathWithinRoot(filePath, this.localDirectoryPath);
     if (fs.existsSync(filePath)) {
       fs.unlink(filePath, (err) => {
         if (err) throw err;
@@ -241,6 +245,7 @@ export class StorageServer extends EventEmitter {
 
   private async handleRequestPut(request, response) {
     const directoryPath = path.normalize(path.join(String(this.localDirectoryPath), String(request.params.path)));
+    util.assertPathWithinRoot(directoryPath, this.localDirectoryPath);
     fs.ensureFileSync(directoryPath);
     // strip signature in android , returns same buffer for other clients
     const new_data = util.stripChunkSignature(request.body);
@@ -259,6 +264,7 @@ export class StorageServer extends EventEmitter {
 
   private async handleRequestPost(request, response) {
     const directoryPath = path.normalize(path.join(String(this.localDirectoryPath), String(request.params.path)));
+    util.assertPathWithinRoot(directoryPath, this.localDirectoryPath);
     if (request.query.uploads !== undefined) {
       const id = uuid();
       this.uploadIds.push(id);
@@ -300,6 +306,7 @@ export class StorageServer extends EventEmitter {
       this.emit('event', eventObj);
     } else {
       const directoryPath = path.normalize(path.join(String(this.localDirectoryPath), String(request.params.path)));
+      util.assertPathWithinRoot(directoryPath, this.localDirectoryPath);
       fs.ensureFileSync(directoryPath);
       const new_data = util.stripChunkSignature(request.body);
       fs.writeFileSync(directoryPath, new_data);
