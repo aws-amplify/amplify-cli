@@ -56,8 +56,21 @@ function cloudE2ESplit {
     # the result shows up on the PR.
     STATUS_SHA=${E2E_STATUS_SHA:-$(git rev-parse HEAD)}
     postE2EStatus $STATUS_SHA pending "Split E2E (Linux and Windows) started" "$(batchConsoleUrl $LINUX_BATCH_ID)" || true
-    echo "To post the combined result on commit $STATUS_SHA once both batches finish, run:"
-    echo "  yarn cloud-e2e-split-status $STATUS_SHA $LINUX_BATCH_ID $WINDOWS_BATCH_ID"
+    if [[ "${E2E_STATUS_WATCH:-1}" == "0" ]]; then
+        echo "To post the combined result on commit $STATUS_SHA once both batches finish, run:"
+        echo "  yarn cloud-e2e-split-status $STATUS_SHA $LINUX_BATCH_ID $WINDOWS_BATCH_ID"
+        return
+    fi
+    # Watch both batches in a detached background process and post the combined status when they
+    # finish. It keeps running after this command returns, but stops if the machine sleeps for long
+    # or restarts; the command printed in the log can then be run by hand.
+    local watch_log="${TMPDIR:-/tmp}/cloud-e2e-split-status-${STATUS_SHA:0:10}.log"
+    nohup bash -c 'source ./scripts/cloud-e2e.sh && cloudE2ESplitStatus "$0" "$@"' \
+        "$STATUS_SHA" "$LINUX_BATCH_ID" "$WINDOWS_BATCH_ID" > "$watch_log" 2>&1 < /dev/null &
+    disown
+    echo "Watching both batches in the background (pid $!). The combined status for $STATUS_SHA is posted automatically."
+    echo "Progress: tail -f $watch_log"
+    echo "Set E2E_STATUS_WATCH=0 to disable, or run manually: yarn cloud-e2e-split-status $STATUS_SHA $LINUX_BATCH_ID $WINDOWS_BATCH_ID"
 }
 
 E2E_STATUS_REPO=${E2E_STATUS_REPO:-aws-amplify/amplify-cli}
