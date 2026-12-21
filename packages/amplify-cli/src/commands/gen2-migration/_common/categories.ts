@@ -1,6 +1,3 @@
-/**
- * Extract Amplify category from a logical resource ID.
- */
 const CATEGORY_PREFIXES = [
   ['auth', 'Auth'],
   ['storage', 'Storage'],
@@ -15,6 +12,9 @@ const CATEGORY_PREFIXES = [
   ['custom', 'Custom'],
 ] as const;
 
+/**
+ * Identify the Amplify category by the logical resource ID prefix.
+ */
 export function extractCategory(logicalId: string): string {
   const idLower = logicalId.toLowerCase();
   const category = CATEGORY_PREFIXES.find(([prefix]) => idLower.startsWith(prefix));

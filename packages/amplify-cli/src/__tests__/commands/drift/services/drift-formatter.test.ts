@@ -409,6 +409,41 @@ describe('createUnifiedCategoryView', () => {
     `);
   });
 
+  it('inherits the nearest category through nested stacks without a category prefix', () => {
+    const phase2: TemplateDriftResults = {
+      skipped: false,
+      changes: [
+        {
+          LogicalResourceId: 'storageauthbackup',
+          ResourceType: 'AWS::CloudFormation::Stack',
+          nestedChanges: [
+            {
+              LogicalResourceId: 'NestedAuthStack',
+              ResourceType: 'AWS::CloudFormation::Stack',
+              nestedChanges: [
+                { LogicalResourceId: 'Bucket', ResourceType: 'AWS::S3::Bucket', Action: ChangeAction.Modify },
+                { ResourceType: 'AWS::S3::BucketPolicy', Action: ChangeAction.Add },
+              ],
+            },
+          ],
+        },
+      ],
+    };
+
+    expect(createUnifiedCategoryView(makePhase1(), phase2, emptyPhase3)).toMatchInlineSnapshot(`
+      "
+      STORAGE Bucket
+        Template Drift: S3 and deployed templates differ
+        ~ AWS::S3::Bucket
+
+      STORAGE Unknown
+        Template Drift: S3 and deployed templates differ
+        + AWS::S3::BucketPolicy
+
+      "
+    `);
+  });
+
   it('does not show drift ID when none provided', () => {
     const phase1 = makePhase1({
       root: makeNode({
