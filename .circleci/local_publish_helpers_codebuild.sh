@@ -61,6 +61,8 @@ function uploadPkgCliCodeBuild {
 
 # Builds the given targets (arm, linux, macos, macos-arm, win), or all of them when called with none
 function generatePkgCli {
+  # A failed pkg or tar step must fail the build instead of leaving an empty archive; persists in the calling shell
+  set -e
   local targets=("$@")
   if [[ ${#targets[@]} -eq 0 ]]; then
     targets=(arm linux macos macos-arm win)
