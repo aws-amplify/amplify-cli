@@ -59,12 +59,24 @@ function uploadPkgCliCodeBuild {
     cd ..
 }
 
+# Builds the given targets (arm, linux, macos, macos-arm, win), or all of them when called with none
 function generatePkgCli {
-  # Checked before the slow install and transpile steps
-  if [[ $# -ne 1 ]]; then
-    echo "generatePkgCli takes exactly one target (arm, linux, macos, macos-arm, win), got: $*"
-    exit 1
+  local targets=("$@")
+  if [[ ${#targets[@]} -eq 0 ]]; then
+    targets=(arm linux macos macos-arm win)
   fi
+
+  # Checked before the slow install and transpile steps
+  local target
+  for target in "${targets[@]}"; do
+    case "$target" in
+      arm | linux | macos | macos-arm | win) ;;
+      *)
+        echo "Unknown generatePkgCli target: $target (expected arm, linux, macos, macos-arm or win)"
+        exit 1
+        ;;
+    esac
+  done
 
   cd pkg
 
@@ -94,37 +106,35 @@ function generatePkgCli {
   cp package.json ../build/node_modules/package.json
 
   # Exact match: substring checks would let 'macos-arm' also trigger the 'arm' and 'macos' targets
-  case "$1" in
-    arm)
-      npx pkg --no-bytecode --public-packages "*" --public -t node22-linux-arm64 ../build/node_modules -o ../out/amplify-pkg-linux-arm64
-      tar -czvf ../out/amplify-pkg-linux-arm64.tgz ../out/amplify-pkg-linux-arm64
-      ;;
-    linux)
-      npx pkg -t node22-linux-x64 ../build/node_modules -o ../out/amplify-pkg-linux-x64
-      tar -czvf ../out/amplify-pkg-linux-x64.tgz ../out/amplify-pkg-linux-x64
-      ;;
-    macos)
-      npx pkg -t node22-macos-x64 ../build/node_modules -o ../out/amplify-pkg-macos-x64
-      tar -czvf ../out/amplify-pkg-macos-x64.tgz ../out/amplify-pkg-macos-x64
-      ;;
-    macos-arm)
-      # pkg only warns when it cannot ad-hoc sign, and macOS on Apple Silicon kills unsigned binaries
-      if [[ "$(uname)" != "Darwin" ]] && ! command -v ldid >/dev/null; then
-        echo "ldid is required to sign the macos-arm64 binary on $(uname)"
-        exit 1
-      fi
-      npx pkg --no-bytecode --public-packages "*" --public -t node22-macos-arm64 ../build/node_modules -o ../out/amplify-pkg-macos-arm64
-      tar -czvf ../out/amplify-pkg-macos-arm64.tgz ../out/amplify-pkg-macos-arm64
-      ;;
-    win)
-      npx pkg -t node22-win-x64 ../build/node_modules -o ../out/amplify-pkg-win-x64.exe
-      tar -czvf ../out/amplify-pkg-win-x64.tgz ../out/amplify-pkg-win-x64.exe
-      ;;
-    *)
-      echo "Unknown generatePkgCli target: $1"
-      exit 1
-      ;;
-  esac
+  for target in "${targets[@]}"; do
+    case "$target" in
+      arm)
+        npx pkg --no-bytecode --public-packages "*" --public -t node22-linux-arm64 ../build/node_modules -o ../out/amplify-pkg-linux-arm64
+        tar -czvf ../out/amplify-pkg-linux-arm64.tgz ../out/amplify-pkg-linux-arm64
+        ;;
+      linux)
+        npx pkg -t node22-linux-x64 ../build/node_modules -o ../out/amplify-pkg-linux-x64
+        tar -czvf ../out/amplify-pkg-linux-x64.tgz ../out/amplify-pkg-linux-x64
+        ;;
+      macos)
+        npx pkg -t node22-macos-x64 ../build/node_modules -o ../out/amplify-pkg-macos-x64
+        tar -czvf ../out/amplify-pkg-macos-x64.tgz ../out/amplify-pkg-macos-x64
+        ;;
+      macos-arm)
+        # pkg only warns when it cannot ad-hoc sign, and macOS on Apple Silicon kills unsigned binaries
+        if [[ "$(uname)" != "Darwin" ]] && ! command -v ldid >/dev/null; then
+          echo "ldid is required to sign the macos-arm64 binary on $(uname)"
+          exit 1
+        fi
+        npx pkg --no-bytecode --public-packages "*" --public -t node22-macos-arm64 ../build/node_modules -o ../out/amplify-pkg-macos-arm64
+        tar -czvf ../out/amplify-pkg-macos-arm64.tgz ../out/amplify-pkg-macos-arm64
+        ;;
+      win)
+        npx pkg -t node22-win-x64 ../build/node_modules -o ../out/amplify-pkg-win-x64.exe
+        tar -czvf ../out/amplify-pkg-win-x64.tgz ../out/amplify-pkg-win-x64.exe
+        ;;
+    esac
+  done
 
   cd ..
 }
