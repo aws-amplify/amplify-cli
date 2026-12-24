@@ -60,8 +60,9 @@ function uploadPkgCliCodeBuild {
 }
 
 # Builds the given targets (arm, linux, macos, macos-arm, win), or all of them when called with none
-function generatePkgCli {
-  # A failed pkg or tar step must fail the build instead of leaving an empty archive; persists in the calling shell
+# Runs in a subshell so that set -e, exit and cd do not affect the calling shell
+function generatePkgCli() (
+  # A failed pkg or tar step must fail the build instead of leaving an empty archive
   set -e
   local targets=("$@")
   if [[ ${#targets[@]} -eq 0 ]]; then
@@ -137,9 +138,7 @@ function generatePkgCli {
         ;;
     esac
   done
-
-  cd ..
-}
+)
 
 function verifyPkgCli {
     echo "Human readable sizes"
