@@ -7,9 +7,9 @@ import { unifiedChangelogPath } from './constants';
 /**
  * Script for uploading packaged binaries of the CLI to GitHub releases.
  */
-const binariesDir = join(__dirname, '..', 'out');
+const binariesDir = join(__dirname, '..', 'out', 'github-release');
 const binaryNamePrefix = 'amplify-pkg-';
-const platformSuffixes = ['linux', 'linux-arm64', 'macos', 'win.exe'];
+const platformSuffixes = ['linux', 'linux-arm64', 'macos', 'macos-arm64', 'win.exe'];
 
 const validateVersion = async (version: string) => {
   if (!valid(version)) {

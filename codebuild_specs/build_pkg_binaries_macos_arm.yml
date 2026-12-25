@@ -1,0 +1,22 @@
+version: 0.2
+env:
+  shell: bash
+phases:
+  build:
+    commands:
+      # ldid ad-hoc signs the binary on Linux; Apple Silicon refuses to run unsigned executables
+      # Not in the image's package repos, so install the pinned static release and verify its checksum
+      - |
+        case "$(uname -m)" in
+          x86_64) LDID_ASSET=ldid_linux_x86_64; LDID_SHA256=d7d8c8b06ec913b2778e3e2e0306b5383e83fafe994a3f8acf25f4a525e2a9e9 ;;
+          aarch64) LDID_ASSET=ldid_linux_aarch64; LDID_SHA256=8878c8fb918b4047df94e703346913ba92d5901054095e3d5b7dfa192f9a624e ;;
+          *) echo "No ldid release for $(uname -m)"; exit 1 ;;
+        esac
+        curl -fsSL -o /usr/local/bin/ldid "https://github.com/ProcursusTeam/ldid/releases/download/v2.1.5-procursus8/$LDID_ASSET"
+        echo "$LDID_SHA256  /usr/local/bin/ldid" | sha256sum -c -
+        chmod +x /usr/local/bin/ldid
+      - source ./shared-scripts.sh && _buildBinaries macos-arm
+
+artifacts:
+  files:
+    - 'shared-scripts.sh'

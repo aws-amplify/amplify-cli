@@ -253,6 +253,7 @@ function _uploadPkgBinaries {
     loadCache repo-out-arm $CODEBUILD_SRC_DIR/out
     loadCache repo-out-linux $CODEBUILD_SRC_DIR/out
     loadCache repo-out-macos $CODEBUILD_SRC_DIR/out
+    loadCache repo-out-macos-arm $CODEBUILD_SRC_DIR/out
     loadCache repo-out-win $CODEBUILD_SRC_DIR/out
 
     echo Done loading binaries
@@ -681,6 +682,7 @@ function _verifyPkgCLI {
     loadCache repo-out-arm $CODEBUILD_SRC_DIR/out
     loadCache repo-out-linux $CODEBUILD_SRC_DIR/out
     loadCache repo-out-macos $CODEBUILD_SRC_DIR/out
+    loadCache repo-out-macos-arm $CODEBUILD_SRC_DIR/out
     loadCache repo-out-win $CODEBUILD_SRC_DIR/out
     source .circleci/local_publish_helpers_codebuild.sh && verifyPkgCli
 }
@@ -693,9 +695,16 @@ function _githubPrerelease {
     mv amplify-pkg-macos-x64 amplify-pkg-macos
     mv amplify-pkg-linux-x64 amplify-pkg-linux
     mv amplify-pkg-win-x64.exe amplify-pkg-win.exe
-    tar zcvf amplify-pkg-macos.tgz amplify-pkg-macos
-    tar zcvf amplify-pkg-linux.tgz amplify-pkg-linux
-    tar zcvf amplify-pkg-win.exe.tgz amplify-pkg-win.exe
+    # Kept apart from the out/-prefixed archives that generatePkgCli builds for S3
+    mkdir github-release
+    for binary in amplify-pkg-linux amplify-pkg-linux-arm64 amplify-pkg-macos amplify-pkg-macos-arm64 amplify-pkg-win.exe; do
+        tar zcvf github-release/$binary.tgz $binary
+        # `amplify upgrade` looks for the binary at the top level of the archive, under the archive's own name
+        if [[ "$(tar tzf github-release/$binary.tgz)" != "$binary" ]]; then
+            echo "$binary.tgz must contain only $binary at its top level"
+            exit 1
+        fi
+    done
     cd $CODEBUILD_SRC_DIR
     echo Publish Amplify CLI GitHub prerelease
     commit=$(git rev-parse HEAD~1)
