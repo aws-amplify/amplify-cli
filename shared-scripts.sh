@@ -701,6 +701,13 @@ function _githubPrerelease {
     # arm64 tarballs from generatePkgCli contain an out/ prefix; repack flat so `amplify upgrade` finds the binary
     tar zcvf amplify-pkg-linux-arm64.tgz amplify-pkg-linux-arm64
     tar zcvf amplify-pkg-macos-arm64.tgz amplify-pkg-macos-arm64
+    # `amplify upgrade` looks for the binary at the top level of the archive, under the archive's own name
+    for binary in amplify-pkg-linux amplify-pkg-linux-arm64 amplify-pkg-macos amplify-pkg-macos-arm64 amplify-pkg-win.exe; do
+        if [[ "$(tar tzf $binary.tgz)" != "$binary" ]]; then
+            echo "$binary.tgz must contain only $binary at its top level"
+            exit 1
+        fi
+    done
     cd $CODEBUILD_SRC_DIR
     echo Publish Amplify CLI GitHub prerelease
     commit=$(git rev-parse HEAD~1)
