@@ -18,6 +18,7 @@ import { EventEmitter } from 'events';
 import * as fs from 'fs-extra';
 import * as path from 'path';
 import { printer, prompter } from '@aws-amplify/amplify-prompts';
+import chalk from 'chalk';
 import { saveAll as saveAllEnvParams, ServiceUploadHandler } from '@aws-amplify/amplify-environment-parameters';
 import { logInput } from './conditional-local-logging-init';
 import { attachUsageData, constructContext } from './context-manager';
@@ -34,6 +35,7 @@ import { deleteOldVersion } from './utils/win-utils';
 import { notify } from './version-notifier';
 import { getAmplifyVersion } from './extensions/amplify-helpers/get-amplify-version';
 import { init as initErrorHandler, handleException, handleUnhandledRejection } from './amplify-exception-handler';
+import { installInquirerNode24Shim } from './node24-inquirer-shim';
 
 export { UsageData } from './domain/amplify-usageData';
 
@@ -63,6 +65,20 @@ const disableCDKDeprecationWarning = () => {
  * Command line entry point
  */
 export const run = async (startTime: number): Promise<void> => {
+  // Node 24: guard inquirer's readline teardown against ERR_USE_AFTER_CLOSE.
+  // Must run before any prompt can fire.
+  installInquirerNode24Shim();
+
+  process.stderr.write(
+    '\n' +
+      chalk.yellow(
+        '⚠️  WARNING: AWS Amplify Gen 1 CLI is in maintenance mode and will reach end of life on May 1, 2027.\n' +
+          'During maintenance mode, only critical bug fixes and security patches will be provided.\n' +
+          'Migrate to Amplify Gen 2: https://docs.amplify.aws/react/start/migrate-to-gen2/',
+      ) +
+      '\n\n',
+  );
+
   deleteOldVersion();
 
   //TODO: This is a temporary suppression for CDK deprecation warnings, which should be removed after the migration is complete
@@ -257,4 +273,4 @@ export const executeAmplifyCommand = async (context: Context): Promise<void> => 
   }
 };
 
-// bump version to 14.3.0
+// bump version to 14.7.0

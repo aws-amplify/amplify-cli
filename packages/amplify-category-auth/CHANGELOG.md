@@ -3,6 +3,44 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [3.7.30](https://github.com/aws-amplify/amplify-cli/compare/@aws-amplify/amplify-category-auth@3.7.29...@aws-amplify/amplify-category-auth@3.7.30) (2026-11-25)
+
+**Note:** Version bump only for package @aws-amplify/amplify-category-auth
+
+
+
+
+
+## [3.7.29](https://github.com/aws-amplify/amplify-cli/compare/@aws-amplify/amplify-category-auth@3.7.28...@aws-amplify/amplify-category-auth@3.7.29) (2026-11-10)
+
+
+### Bug Fixes
+
+* **amplify-category-auth:** clean up OIDC provider on auth stack teardown ([#14952](https://github.com/aws-amplify/amplify-cli/issues/14952)) ([499edcc](https://github.com/aws-amplify/amplify-cli/commit/499edccecc397cc24e29b58973a65ecf7cf89833))
+
+
+
+
+
+## [3.7.28](https://github.com/aws-amplify/amplify-cli/compare/@aws-amplify/amplify-category-auth@3.7.27...@aws-amplify/amplify-category-auth@3.7.28) (2026-05-14)
+
+**Note:** Version bump only for package @aws-amplify/amplify-category-auth
+
+
+
+
+
+## [3.7.27](https://github.com/aws-amplify/amplify-cli/compare/@aws-amplify/amplify-category-auth@3.7.26...@aws-amplify/amplify-category-auth@3.7.27) (2026-05-01)
+
+
+### Bug Fixes
+
+* bump aws-cdk-lib to 2.241.0 and constructs to 10.5.0 ([b7ea5cf](https://github.com/aws-amplify/amplify-cli/commit/b7ea5cf5b28a4b0137fb6b0f28c91113e60e7285)), closes [#14631](https://github.com/aws-amplify/amplify-cli/issues/14631)
+
+
+
+
+
 ## [3.7.26](https://github.com/aws-amplify/amplify-cli/compare/@aws-amplify/amplify-category-auth@3.7.25...@aws-amplify/amplify-category-auth@3.7.26) (2025-10-31)
 
 

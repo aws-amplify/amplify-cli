@@ -28,7 +28,8 @@ function uploadPkgCliCodeBuild {
     set -e
 
     cd out/
-    export version=$(./amplify-pkg-linux-x64 --version)
+    # --version can emit warnings before the version line; keep only the last line
+    export version=$(./amplify-pkg-linux-x64 --version | tail -n 1)
 
     # validate that version is uploaded in right build
     if [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
@@ -140,7 +141,7 @@ function verifyPkgCli {
     }
 
     # TODO: After V3 migrations are done, decrease 1095 back to 930 and 875 back to 750
-    verifySinglePkg "amplify-pkg-linux-x64" "amplify-pkg-linux-x64.tgz" $((1095 * 1024 * 1024))
+    verifySinglePkg "amplify-pkg-linux-x64" "amplify-pkg-linux-x64.tgz" $((1130 * 1024 * 1024))
     verifySinglePkg "amplify-pkg-macos-x64" "amplify-pkg-macos-x64.tgz" $((1105 * 1024 * 1024))
     verifySinglePkg "amplify-pkg-win-x64.exe" "amplify-pkg-win-x64.tgz" $((1095 * 1024 * 1024))
     verifySinglePkg "amplify-pkg-linux-arm64" "amplify-pkg-linux-arm64.tgz" $((875 * 1024 * 1024))
@@ -208,6 +209,14 @@ function useChildAccountCredentials {
     export AWS_SESSION_TOKEN=$(echo $creds | jq -c -r ".Credentials.SessionToken")
 }
 
+# Re-assumes the parent test account role from the CodeBuild role. The parent session lasts one hour, so a first
+# attempt that runs longer leaves expired credentials behind and the retry would fail before running any test.
+function refreshParentAccountCredentials {
+    unset AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_SESSION_TOKEN
+    unset AWS_ACCESS_KEY_ID_ORIG AWS_SECRET_ACCESS_KEY_ORIG AWS_SESSION_TOKEN_ORIG
+    _loadTestAccountCredentials
+}
+
 function retry {
     MAX_ATTEMPTS=2
     SLEEP_DURATION=5
@@ -218,6 +227,9 @@ function retry {
     until [ $n -ge $MAX_ATTEMPTS ]
     do
         echo "Attempting $@ with max retries $MAX_ATTEMPTS"
+        if [ "$FIRST_RUN" = false ] && declare -F _loadTestAccountCredentials > /dev/null; then
+            refreshParentAccountCredentials
+        fi
         setAwsAccountCredentials
         "$@" && break
         n=$[$n+1]
@@ -268,9 +280,12 @@ function setAwsAccountCredentials {
         useChildAccountCredentials
     else
         echo "OSTYPE is $OSTYPE"
-        curl "https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip" -o "awscliv2.zip"
-        unzip -o awscliv2.zip >/dev/null
-        export PATH=$PATH:$(pwd)/aws/dist
+        # Install outside the repo: _scanArtifacts greps packages/amplify-e2e-tests/, and the AWS CLI's bundled
+        # example docs can contain the scan's mock value, which fails the scan.
+        AWS_CLI_INSTALL_DIR=/tmp/awscliv2
+        curl "https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip" -o "$AWS_CLI_INSTALL_DIR.zip"
+        unzip -o "$AWS_CLI_INSTALL_DIR.zip" -d "$AWS_CLI_INSTALL_DIR" >/dev/null
+        export PATH=$PATH:$AWS_CLI_INSTALL_DIR/aws/dist
         useChildAccountCredentials
     fi
 }

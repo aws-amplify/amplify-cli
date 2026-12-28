@@ -23,7 +23,9 @@ describe('ios notifications pinpoint configuration', () => {
     deleteProjectDir(projectRoot);
   });
 
-  it('should add pinpoint to iOS configuration', async () => {
+  // Skipped: AWS ended support for Amazon Pinpoint on October 30, 2026. Enabling the SMS channel (UpdateSmsChannel) now returns
+  // ForbiddenException, so `amplify add notifications` cannot complete.
+  it.skip('should add pinpoint to iOS configuration', async () => {
     await runPinpointConfigTest(projectRoot, envName, frontendConfig, iosValidate);
   });
 });

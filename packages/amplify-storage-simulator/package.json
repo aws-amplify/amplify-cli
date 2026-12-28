@@ -45,6 +45,29 @@
     "@types/uuid": "^8.3.1",
     "@types/xml": "^1.0.4"
   },
+  "jest": {
+    "testRunner": "jest-circus/runner",
+    "preset": "ts-jest",
+    "transform": {
+      "^.+\\.tsx?$": "ts-jest"
+    },
+    "collectCoverage": true,
+    "collectCoverageFrom": [
+      "src/**/*.ts",
+      "!**/node_modules/**",
+      "!src/__tests__/**",
+      "!lib/**"
+    ],
+    "testRegex": "(src/__tests__/.*.test.ts)$",
+    "moduleFileExtensions": [
+      "ts",
+      "tsx",
+      "js",
+      "jsx",
+      "json",
+      "node"
+    ]
+  },
   "berry": {
     "plugins": [
       "@yarn/plugin-typescript"
