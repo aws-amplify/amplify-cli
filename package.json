@@ -17,6 +17,7 @@
     "cloud-e2e-local": "bash -c 'source ./scripts/cloud-e2e.sh && cloudE2ELocal'",
     "cloud-e2e": "bash -c 'source ./scripts/cloud-e2e.sh && cloudE2E'",
     "cloud-e2e-split": "bash -c 'source ./scripts/cloud-e2e.sh && cloudE2ESplit'",
+    "cloud-e2e-split-status": "bash -c 'source ./scripts/cloud-e2e.sh && cloudE2ESplitStatus \"$0\" \"$@\"'",
     "wait-for-all-codebuild-split": "yarn ts-node ./scripts/wait-for-all-codebuild-split.ts",
     "cloud-pr": "./scripts/cloud-pr.sh",
     "commit": "git-cz",
