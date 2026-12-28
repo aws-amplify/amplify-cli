@@ -186,7 +186,7 @@ const getRoleCredentials = async (context: $TSContext, profileName: string, prof
       log(ex);
     }
     if (profileConfig.role_arn && roleSessionName && roleCredentials) {
-      cacheRoleCredentials(profileConfig.role_arn, roleSessionName, roleCredentials);
+      cacheRoleCredentials(profileConfig.role_arn, roleSessionName, roleCredentials.credentials);
     }
   }
 
@@ -220,8 +220,21 @@ const getMfaTokenCode = async (): Promise<string> => {
   return answer.tokenCode;
 };
 
-const cacheRoleCredentials = (roleArn: string, sessionName: string, credentials: $TSAny): void => {
-  let cacheContents = {};
+/**
+ * Shape of a role credential entry in the cache file. Stored flat, keyed by role ARN and session name.
+ * The expiration is an ISO string after a JSON round trip.
+ */
+type CachedRoleCredentials = {
+  accessKeyId?: string;
+  secretAccessKey?: string;
+  sessionToken?: string;
+  expiration?: Date | string;
+};
+
+type RoleCredentialsCache = Record<string, Record<string, CachedRoleCredentials>>;
+
+const cacheRoleCredentials = (roleArn: string, sessionName: string, credentials: CachedRoleCredentials): void => {
+  let cacheContents: RoleCredentialsCache = {};
   const cacheFilePath = getCacheFilePath();
   if (fs.existsSync(cacheFilePath)) {
     cacheContents = JSONUtilities.readJson(cacheFilePath);
@@ -231,12 +244,12 @@ const cacheRoleCredentials = (roleArn: string, sessionName: string, credentials:
   JSONUtilities.writeJson(cacheFilePath, cacheContents);
 };
 
-const getCachedRoleCredentials = (roleArn: string, sessionName: string): $TSAny => {
-  let roleCredentials;
+const getCachedRoleCredentials = (roleArn: string, sessionName: string): { credentials: CachedRoleCredentials } | undefined => {
+  let roleCredentials: CachedRoleCredentials | undefined;
   const cacheFilePath = getCacheFilePath();
   if (fs.existsSync(cacheFilePath)) {
     try {
-      const cacheContents = JSONUtilities.readJson(cacheFilePath);
+      const cacheContents = JSONUtilities.readJson<RoleCredentialsCache>(cacheFilePath);
       if (cacheContents[roleArn]) {
         roleCredentials = cacheContents[roleArn][sessionName];
         roleCredentials = validateCachedCredentials(roleCredentials) ? roleCredentials : undefined;
@@ -245,28 +258,35 @@ const getCachedRoleCredentials = (roleArn: string, sessionName: string): $TSAny 
       return undefined;
     }
   }
+  if (!roleCredentials) {
+    // Must be undefined, not an empty object: the caller treats a falsy result as "no usable cache" and calls STS.
+    // Returning an object here would skip role assumption and use empty credentials.
+    return undefined;
+  }
   return {
     credentials: {
       ...roleCredentials,
+      // Ensure expiration is a Date object (JSON serialization converts it to string)
+      expiration: roleCredentials.expiration ? new Date(roleCredentials.expiration) : undefined,
     },
   };
 };
 
-const validateCachedCredentials = (roleCredentials: $TSAny): boolean => {
+const validateCachedCredentials = (roleCredentials: CachedRoleCredentials | undefined): boolean => {
   let isValid = false;
 
   if (roleCredentials) {
     isValid =
       !isCredentialsExpired(roleCredentials) &&
-      roleCredentials.accessKeyId &&
-      roleCredentials.secretAccessKey &&
-      roleCredentials.sessionToken;
+      !!roleCredentials.accessKeyId &&
+      !!roleCredentials.secretAccessKey &&
+      !!roleCredentials.sessionToken;
   }
 
   return isValid;
 };
 
-const isCredentialsExpired = (roleCredentials: $TSAny): boolean => {
+const isCredentialsExpired = (roleCredentials: CachedRoleCredentials | undefined): boolean => {
   let isExpired = true;
 
   if (roleCredentials && roleCredentials.expiration) {
