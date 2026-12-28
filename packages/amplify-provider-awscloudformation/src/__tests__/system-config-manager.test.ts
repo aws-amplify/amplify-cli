@@ -1,4 +1,4 @@
-import { $TSContext, JSONUtilities, pathManager } from '@aws-amplify/amplify-cli-core';
+import { $TSContext, JSONUtilities } from '@aws-amplify/amplify-cli-core';
 import fs from 'fs-extra';
 import { fromProcess } from '@aws-sdk/credential-providers';
 import { getProfileCredentials, getProfiledAwsConfig } from '../system-config-manager';
@@ -249,7 +249,7 @@ aws_secret_access_key = sourceSecretKey`;
           },
         });
 
-        const result = await getProfiledAwsConfig(context_stub, 'testrole');
+        await getProfiledAwsConfig(context_stub, 'testrole');
 
         // Should have called STS since role not in cache
         expect(mockSTSSend).toHaveBeenCalled();
@@ -284,7 +284,7 @@ aws_secret_access_key = sourceSecretKey`;
           },
         });
 
-        const result = await getProfiledAwsConfig(context_stub, 'testrole');
+        await getProfiledAwsConfig(context_stub, 'testrole');
 
         // Should have called STS since cached credentials are expired
         expect(mockSTSSend).toHaveBeenCalled();
@@ -355,6 +355,74 @@ aws_secret_access_key = sourceSecretKey`;
         // NOT nested ({ credentials: { accessKeyId: ... } })
         expect(cachedData[mockRoleArn][mockSessionName].accessKeyId).toBe('AKIAIOSFODNN7ASSUMED');
         expect(cachedData[mockRoleArn][mockSessionName].credentials).toBeUndefined();
+      });
+    });
+
+    describe('role assumption round trip', () => {
+      const assumedCredentials = {
+        Credentials: {
+          AccessKeyId: 'AKIAIOSFODNN7ASSUMED',
+          SecretAccessKey: 'assumedSecretKey',
+          SessionToken: 'assumedSessionToken',
+          Expiration: futureExpiration,
+        },
+      };
+
+      // Simulates the cache file: writeJson stores the data, readJson returns what was stored (after a JSON round trip).
+      const useInMemoryCacheFile = (configContents: string) => {
+        let cacheFile: string | undefined;
+        fs_mock.existsSync.mockImplementation((path: unknown) => {
+          if (typeof path === 'string' && path.includes('.amplify')) return cacheFile !== undefined;
+          return true;
+        });
+        fs_mock.readFileSync.mockImplementation((path: unknown) => {
+          if (typeof path === 'string') {
+            if (path.includes('config')) return configContents;
+            if (path.includes('credentials')) return sourceProfileCredentials;
+          }
+          return '';
+        });
+        JSONUtilitiesMock.writeJson.mockImplementation((_path: string, data: unknown) => {
+          cacheFile = JSON.stringify(data);
+        });
+        JSONUtilitiesMock.readJson.mockImplementation((() => JSON.parse(cacheFile as string)) as never);
+      };
+
+      it('calls STS once on a cache miss, writes the flat shape, then serves the next call from the cache', async () => {
+        useInMemoryCacheFile(roleProfileConfig);
+        mockSTSSend.mockResolvedValue(assumedCredentials);
+
+        const first = await getProfiledAwsConfig(context_stub, 'testrole');
+
+        expect(mockSTSSend).toHaveBeenCalledTimes(1);
+        expect(JSONUtilitiesMock.writeJson).toHaveBeenCalledTimes(1);
+        const written = JSONUtilitiesMock.writeJson.mock.calls[0][1] as Record<string, Record<string, Record<string, unknown>>>;
+        expect(written[mockRoleArn][mockSessionName].accessKeyId).toBe('AKIAIOSFODNN7ASSUMED');
+        expect(written[mockRoleArn][mockSessionName].credentials).toBeUndefined();
+        expect(first.credentials.accessKeyId).toBe('AKIAIOSFODNN7ASSUMED');
+
+        const second = await getProfiledAwsConfig(context_stub, 'testrole');
+
+        expect(mockSTSSend).toHaveBeenCalledTimes(1);
+        expect(JSONUtilitiesMock.writeJson).toHaveBeenCalledTimes(1);
+        expect(second.credentials.accessKeyId).toBe('AKIAIOSFODNN7ASSUMED');
+        expect(second.credentials.secretAccessKey).toBe('assumedSecretKey');
+        expect(second.credentials.sessionToken).toBe('assumedSessionToken');
+        expect(second.credentials.expiration).toBeInstanceOf(Date);
+      });
+
+      it('assumes the role and caches the result for a profile with role_arn and no source_profile', async () => {
+        useInMemoryCacheFile(`[profile nosource]
+region = us-east-1
+role_arn = ${mockRoleArn}`);
+        mockSTSSend.mockResolvedValue(assumedCredentials);
+
+        const first = await getProfiledAwsConfig(context_stub, 'nosource');
+        const second = await getProfiledAwsConfig(context_stub, 'nosource');
+
+        expect(mockSTSSend).toHaveBeenCalledTimes(1);
+        expect(first.credentials.accessKeyId).toBe('AKIAIOSFODNN7ASSUMED');
+        expect(second.credentials.accessKeyId).toBe('AKIAIOSFODNN7ASSUMED');
       });
     });
   });
