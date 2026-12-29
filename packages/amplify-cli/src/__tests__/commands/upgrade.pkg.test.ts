@@ -4,6 +4,7 @@ import fetch, { Response } from 'node-fetch';
 import { $TSContext } from '@aws-amplify/amplify-cli-core';
 import * as core from '@aws-amplify/amplify-cli-core';
 import execa from 'execa';
+import { execFileSync } from 'child_process';
 import { run } from '../../commands/upgrade';
 import { windowsPathSerializer } from '../testUtils/snapshot-serializer';
 
@@ -25,6 +26,12 @@ jest.mock('ora', () => () => ({
   stop: jest.fn(),
   succeed: jest.fn(),
 }));
+
+jest.mock('child_process', () => ({
+  ...(jest.requireActual('child_process') as Record<string, unknown>),
+  execFileSync: jest.fn(),
+}));
+const execFileSyncMock = execFileSync as jest.MockedFunction<typeof execFileSync>;
 
 jest.mock('execa');
 const mockCLIVersion = '8.0.1';
@@ -144,10 +151,13 @@ describe('run upgrade using packaged CLI', () => {
   });
 
   it.each([
-    ['darwin', 'amplify-pkg-macos-arm64'],
-    ['linux', 'amplify-pkg-linux-arm64'],
-  ])('downloads the arm64 binary on %s arm64', async (platform, binaryName) => {
+    ['darwin', 'arm64', '0\n', 'amplify-pkg-macos-arm64'],
+    ['darwin', 'x64', '1\n', 'amplify-pkg-macos-arm64'], // Rosetta on Apple Silicon
+    ['darwin', 'x64', '', 'amplify-pkg-macos'], // Intel, sysctl key does not exist
+    ['linux', 'arm64', '', 'amplify-pkg-linux-arm64'],
+  ])('on %s %s with sysctl.proc_translated %j downloads %s', async (platform, arch, procTranslated, binaryName) => {
     // setup
+    execFileSyncMock.mockReturnValue(procTranslated);
     fetchMock
       .mockResolvedValueOnce({
         status: 200,
@@ -168,7 +178,7 @@ describe('run upgrade using packaged CLI', () => {
       value: platform,
     });
     Object.defineProperty(process, 'arch', {
-      value: 'arm64',
+      value: arch,
     });
 
     // test

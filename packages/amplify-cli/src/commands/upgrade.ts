@@ -7,6 +7,7 @@ import chalk from 'chalk';
 import gunzip from 'gunzip-maybe';
 import tar from 'tar-fs';
 import ProgressBar from 'progress';
+import { execFileSync } from 'child_process';
 import { pipeline } from 'stream';
 import { promisify } from 'util';
 import { oldVersionPath } from '../utils/win-constants';
@@ -46,7 +47,8 @@ const upgradeCli = async (print, version: string): Promise<void> => {
   const binDir = path.join(pathManager.getHomeDotAmplifyDirPath(), 'bin');
   const binPath = path.join(binDir, isWin ? 'amplify.exe' : 'amplify');
   const osName = process.platform === 'darwin' ? 'macos' : 'linux';
-  const platformSuffix = isWin ? 'win.exe' : process.arch === 'arm64' ? (`${osName}-arm64` as const) : osName;
+  const isArm64 = process.arch === 'arm64' || isRosettaTranslated();
+  const platformSuffix = isWin ? 'win.exe' : isArm64 ? (`${osName}-arm64` as const) : osName;
   const extractedName = binName(platformSuffix);
   const extractedPath = path.join(binDir, extractedName);
   const url = binUrl(version, extractedName);
@@ -77,6 +79,13 @@ const upgradeCli = async (print, version: string): Promise<void> => {
   await fs.move(extractedPath, binPath, { overwrite: true });
   await fs.chmod(binPath, '700');
 };
+
+/**
+ * Whether this is an x64 process on Apple Silicon, where process.arch reports x64
+ */
+const isRosettaTranslated = (): boolean =>
+  // -i keeps sysctl from failing on Intel Macs that do not have this key
+  process.platform === 'darwin' && execFileSync('/usr/sbin/sysctl', ['-in', 'sysctl.proc_translated']).toString().trim() === '1';
 
 const getLatestVersion = async (): Promise<string> => {
   const response = await fetch(latestVersionUrl);
