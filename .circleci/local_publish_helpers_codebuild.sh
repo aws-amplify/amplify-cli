@@ -130,6 +130,12 @@ function generatePkgCli() (
           exit 1
         fi
         npx pkg --no-bytecode --public-packages "*" --public -t node22-macos-arm64 ../build/node_modules -o ../out/amplify-pkg-macos-arm64
+        # Both commands fail on an unsigned binary
+        if [[ "$(uname)" == "Darwin" ]]; then
+          codesign -v ../out/amplify-pkg-macos-arm64
+        else
+          ldid -h ../out/amplify-pkg-macos-arm64
+        fi
         tar -czvf ../out/amplify-pkg-macos-arm64.tgz ../out/amplify-pkg-macos-arm64
         ;;
       win)
