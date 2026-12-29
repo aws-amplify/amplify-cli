@@ -1,8 +1,10 @@
 import * as fs from 'fs-extra';
+import * as path from 'path';
 import fetch, { Response } from 'node-fetch';
 import { $TSContext } from '@aws-amplify/amplify-cli-core';
 import * as core from '@aws-amplify/amplify-cli-core';
 import execa from 'execa';
+import { execFileSync } from 'child_process';
 import { run } from '../../commands/upgrade';
 import { windowsPathSerializer } from '../testUtils/snapshot-serializer';
 
@@ -24,6 +26,12 @@ jest.mock('ora', () => () => ({
   stop: jest.fn(),
   succeed: jest.fn(),
 }));
+
+jest.mock('child_process', () => ({
+  ...(jest.requireActual('child_process') as Record<string, unknown>),
+  execFileSync: jest.fn(),
+}));
+const execFileSyncMock = execFileSync as jest.MockedFunction<typeof execFileSync>;
 
 jest.mock('execa');
 const mockCLIVersion = '8.0.1';
@@ -63,8 +71,9 @@ coreMock.pathManager.getHomeDotAmplifyDirPath = jest.fn().mockReturnValue('homed
 
 const contextStubTyped = contextStub as unknown as $TSContext;
 
-// save original process.platform
+// save original process.platform and process.arch
 const originalPlatform = process.platform;
+const originalArch = process.arch;
 expect.addSnapshotSerializer(windowsPathSerializer);
 
 describe('run upgrade using packaged CLI', () => {
@@ -72,6 +81,9 @@ describe('run upgrade using packaged CLI', () => {
   afterEach(() => {
     Object.defineProperty(process, 'platform', {
       value: originalPlatform,
+    });
+    Object.defineProperty(process, 'arch', {
+      value: originalArch,
     });
   });
 
@@ -108,9 +120,12 @@ describe('run upgrade using packaged CLI', () => {
         body: mockStream,
       } as unknown as Response);
 
-    // override process.platform
+    // override process.platform and process.arch
     Object.defineProperty(process, 'platform', {
       value: 'linux',
+    });
+    Object.defineProperty(process, 'arch', {
+      value: 'x64',
     });
 
     // test
@@ -133,6 +148,45 @@ describe('run upgrade using packaged CLI', () => {
   "700",
 ]
 `);
+  });
+
+  it.each([
+    ['darwin', 'arm64', '0\n', 'amplify-pkg-macos-arm64'],
+    ['darwin', 'x64', '1\n', 'amplify-pkg-macos-arm64'], // Rosetta on Apple Silicon
+    ['darwin', 'x64', '', 'amplify-pkg-macos'], // Intel, sysctl key does not exist
+    ['linux', 'arm64', '', 'amplify-pkg-linux-arm64'],
+  ])('on %s %s with sysctl.proc_translated %j downloads %s', async (platform, arch, procTranslated, binaryName) => {
+    // setup
+    execFileSyncMock.mockReturnValue(procTranslated);
+    fetchMock
+      .mockResolvedValueOnce({
+        status: 200,
+        json: jest.fn().mockResolvedValueOnce({
+          tag_name: 'v100.0.0',
+        }),
+      } as unknown as Response)
+      .mockResolvedValueOnce({
+        status: 200,
+        headers: {
+          get: jest.fn().mockReturnValue('100'),
+        },
+        body: mockStream,
+      } as unknown as Response);
+
+    // override process.platform and process.arch
+    Object.defineProperty(process, 'platform', {
+      value: platform,
+    });
+    Object.defineProperty(process, 'arch', {
+      value: arch,
+    });
+
+    // test
+    await run(contextStubTyped);
+
+    // validate
+    expect(fetchMock.mock.calls[1][0]).toBe(`https://github.com/aws-amplify/amplify-cli/releases/download/v100.0.0/${binaryName}.tgz`);
+    expect(fsMock.move.mock.calls[0][0]).toBe(path.join('homedir', 'bin', binaryName));
   });
 
   it('moves old binary to temp location before downloading on windows', async () => {
