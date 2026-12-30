@@ -196,6 +196,8 @@
     "rollup": "2.80.0",
     "immutable": "^4.3.8",
     "svgo": "^3.3.3",
-    "serialize-javascript": "^7.0.3"
+    "serialize-javascript": "^7.0.3",
+    "handlebars": "^4.7.9",
+    "websocket-driver": "^0.8.3"
   }
 }
