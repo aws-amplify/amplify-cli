@@ -118,7 +118,7 @@
     "tar-fs": "^2.1.1",
     "treeify": "^1.1.0",
     "typescript": "~4.9.5",
-    "unzipper": "^0.10.14",
+    "unzipper": "^0.12.5",
     "update-notifier": "^5.1.0",
     "uuid": "^8.3.2",
     "which": "^2.0.2",
