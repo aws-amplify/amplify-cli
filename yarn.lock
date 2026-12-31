@@ -218,7 +218,7 @@ __metadata:
     "@types/mime-types": ^2.1.1
     amplify-headless-interface: 1.17.8
     amplify-util-headless-input: 1.9.19
-    aws-cdk-lib: ~2.246.0
+    aws-cdk-lib: ~2.189.1
     axios: ^1.11.0
     chalk: ^4.1.1
     change-case: ^4.1.1
@@ -244,7 +244,7 @@ __metadata:
     "@aws-amplify/amplify-cli-core": 4.6.1
     "@aws-amplify/amplify-prompts": 2.8.8
     "@types/lodash": ^4.14.149
-    aws-cdk-lib: ~2.246.0
+    aws-cdk-lib: ~2.189.1
     execa: ^5.1.1
     fs-extra: ^8.1.0
     glob: ^11.0.1
@@ -293,7 +293,7 @@ __metadata:
     ajv: ^6.12.6
     amplify-headless-interface: 1.17.8
     amplify-util-headless-input: 1.9.19
-    aws-cdk-lib: ~2.246.0
+    aws-cdk-lib: ~2.189.1
     constructs: ^10.0.5
     fs-extra: ^8.1.0
     lodash: ^4.17.21
@@ -380,7 +380,7 @@ __metadata:
     "@aws-sdk/client-s3": ^3.919.0
     amplify-headless-interface: 1.17.8
     amplify-util-headless-input: 1.9.19
-    aws-cdk-lib: ~2.246.0
+    aws-cdk-lib: ~2.189.1
     chalk: ^4.1.1
     cloudform-types: ^4.2.0
     constructs: ^10.0.5
@@ -414,7 +414,7 @@ __metadata:
     "@types/yarnpkg__lockfile": ^1.1.5
     "@yarnpkg/lockfile": ^1.1.0
     ajv: ^6.12.6
-    aws-cdk-lib: ~2.246.0
+    aws-cdk-lib: ~2.189.1
     chalk: ^4.1.1
     ci-info: ^3.8.0
     cli-table3: ^0.6.0
@@ -799,7 +799,7 @@ __metadata:
     "@aws-sdk/client-s3": ^3.919.0
     amplify-headless-interface: 1.17.8
     aws-amplify: ^5.3.16
-    aws-cdk-lib: ~2.246.0
+    aws-cdk-lib: ~2.189.1
     constructs: ^10.0.5
     fs-extra: ^8.1.0
     graphql-transformer-core: ^8.2.18
@@ -909,7 +909,7 @@ __metadata:
     "@types/uuid": ^8.0.0
     amplify-codegen: ^4.10.3
     archiver: ^7.0.1
-    aws-cdk-lib: ~2.246.0
+    aws-cdk-lib: ~2.189.1
     aws-sdk-client-mock: ^4.1.0
     aws-sdk-client-mock-jest: ^4.1.0
     bottleneck: 2.19.5
@@ -1005,7 +1005,7 @@ __metadata:
     amplify-nodejs-function-runtime-provider: 2.5.35
     amplify-storage-simulator: 1.11.8
     aws-appsync: ^4.1.4
-    aws-cdk-lib: ~2.246.0
+    aws-cdk-lib: ~2.189.1
     aws-sdk-client-mock: ^4.1.0
     aws-sdk-client-mock-jest: ^4.1.0
     axios: ^1.11.0
@@ -1168,7 +1168,7 @@ __metadata:
   dependencies:
     "@aws-amplify/amplify-category-custom": 3.1.34
     "@aws-amplify/amplify-cli-core": 4.6.1
-    aws-cdk-lib: ~2.246.0
+    aws-cdk-lib: ~2.189.1
   languageName: unknown
   linkType: soft
 
@@ -1245,7 +1245,7 @@ __metadata:
     amplify-java-function-template-provider: 1.5.24
     amplify-nodejs-function-runtime-provider: 2.5.35
     amplify-python-function-runtime-provider: 2.4.57
-    aws-cdk-lib: ~2.246.0
+    aws-cdk-lib: ~2.189.1
     aws-sdk-client-mock: ^4.1.0
     aws-sdk-client-mock-jest: ^4.1.0
     cdk-from-cfn: ^0.291.0
@@ -1888,14 +1888,14 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@aws-cdk/asset-awscli-v1@npm:2.2.263":
-  version: 2.2.263
-  resolution: "@aws-cdk/asset-awscli-v1@npm:2.2.263"
-  checksum: d84d00fa1f576a7774a15f30431675fe174e2d42369117bf6b336c33b89525d61628364c084460029b23fa404b73474559af2274773e9e4f06be962f322690ff
+"@aws-cdk/asset-awscli-v1@npm:^2.2.229":
+  version: 2.2.299
+  resolution: "@aws-cdk/asset-awscli-v1@npm:2.2.299"
+  checksum: f3d4b5b760c6c29ca11c3b92c9ce5592cfe1289a53dc1570876adf6344ab0924cb7bec5e790af9c493e7a23d88b1f01aed5f5b67725307db71260aee6f47bff3
   languageName: node
   linkType: hard
 
-"@aws-cdk/asset-node-proxy-agent-v6@npm:^2.1.1":
+"@aws-cdk/asset-node-proxy-agent-v6@npm:^2.1.0":
   version: 2.1.3
   resolution: "@aws-cdk/asset-node-proxy-agent-v6@npm:2.1.3"
   checksum: 46458bef53ae52e9b76674b03cc09493fd9b79f4beb22782e7963acd4ae6f7cf539b9b6befa739f4e51627bd9dd568a252b1c70b340716ea540aef807c923d1e
@@ -1922,26 +1922,13 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@aws-cdk/cloud-assembly-api@npm:^2.2.0":
-  version: 2.5.0
-  resolution: "@aws-cdk/cloud-assembly-api@npm:2.5.0"
+"@aws-cdk/cloud-assembly-schema@npm:^41.0.0":
+  version: 41.2.0
+  resolution: "@aws-cdk/cloud-assembly-schema@npm:41.2.0"
   dependencies:
-    json-source-map: ^0.6.1
-    jsonschema: ^1.5.0
-    semver: ^7.8.5
-  peerDependencies:
-    "@aws-cdk/cloud-assembly-schema": ">=55.0.0"
-  checksum: 3d12c2f976266e08a019234fec850d000b97eed8be0668049f02e8fac82fc3dc104458678421e36defcd9eb7dcfed6c12edf8cffe31929020a9e61a40d4e6a8f
-  languageName: node
-  linkType: hard
-
-"@aws-cdk/cloud-assembly-schema@npm:^53.0.0":
-  version: 53.28.0
-  resolution: "@aws-cdk/cloud-assembly-schema@npm:53.28.0"
-  dependencies:
-    jsonschema: ^1.5.0
-    semver: ^7.8.0
-  checksum: 9952eb6df8b9c509582976573b3051812fd180592c22bedd964ecca8d701a6f77683c15b5a4b582c69a101834732c4a830ed932c33048bda4f40f7ad5748d095
+    jsonschema: ~1.4.1
+    semver: ^7.7.1
+  checksum: b62e580878d7f969f32a74982c6f449372538368180e017312948bd727b53f2c3e909f232b2238cac94190a12cfa098ecbdebeddf29b8119e5a794a9b1754793
   languageName: node
   linkType: hard
 
@@ -16404,7 +16391,7 @@ __metadata:
     amplify-storage-simulator: 1.11.8
     aws-amplify: ^5.3.16
     aws-appsync: ^4.1.1
-    aws-cdk-lib: ~2.246.0
+    aws-cdk-lib: ~2.189.1
     axios: ^1.11.0
     constructs: ^10.0.5
     dotenv: ^8.2.0
@@ -17300,28 +17287,27 @@ __metadata:
   languageName: node
   linkType: hard
 
-"aws-cdk-lib@npm:~2.246.0":
-  version: 2.246.0
-  resolution: "aws-cdk-lib@npm:2.246.0"
+"aws-cdk-lib@npm:~2.189.1":
+  version: 2.189.1
+  resolution: "aws-cdk-lib@npm:2.189.1"
   dependencies:
-    "@aws-cdk/asset-awscli-v1": 2.2.263
-    "@aws-cdk/asset-node-proxy-agent-v6": ^2.1.1
-    "@aws-cdk/cloud-assembly-api": ^2.2.0
-    "@aws-cdk/cloud-assembly-schema": ^53.0.0
+    "@aws-cdk/asset-awscli-v1": ^2.2.229
+    "@aws-cdk/asset-node-proxy-agent-v6": ^2.1.0
+    "@aws-cdk/cloud-assembly-schema": ^41.0.0
     "@balena/dockerignore": ^1.0.2
     case: 1.6.3
-    fs-extra: ^11.3.3
+    fs-extra: ^11.3.0
     ignore: ^5.3.2
     jsonschema: ^1.5.0
     mime-types: ^2.1.35
-    minimatch: ^10.2.3
+    minimatch: ^3.1.2
     punycode: ^2.3.1
-    semver: ^7.7.4
+    semver: ^7.7.1
     table: ^6.9.0
-    yaml: 1.10.3
+    yaml: 1.10.2
   peerDependencies:
-    constructs: ^10.5.0
-  checksum: 3495ddcb15a0c9d1dd3fe8a316f40ea58262a4fd9e1cf29b49c04db51fe5512870130d1e42714f85ca3317f2eef1e2bc6cbec21dc112a243525f9f1a8cea9d72
+    constructs: ^10.0.0
+  checksum: 6603cc1756f10e8046627c975a15a35b95ed33bd20adf97d4838b52a5e3594e604cfe89be622fbbb7ab34559ca0584c146aab452fdb6d7222dc4f1f0469665cc
   languageName: node
   linkType: hard
 
@@ -22569,7 +22555,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"fs-extra@npm:^11.1.1, fs-extra@npm:^11.2.0, fs-extra@npm:^11.3.3":
+"fs-extra@npm:^11.1.1, fs-extra@npm:^11.2.0, fs-extra@npm:^11.3.0":
   version: 11.4.1
   resolution: "fs-extra@npm:11.4.1"
   dependencies:
@@ -26362,13 +26348,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"json-source-map@npm:^0.6.1":
-  version: 0.6.1
-  resolution: "json-source-map@npm:0.6.1"
-  checksum: 9fe819f7dfc1407caf8e36246f18376eb511b969954d457b251dfb506df74544cefc0c368f64474b512956eeb37807e03045332a9712ddd14b836d54debe03c3
-  languageName: node
-  linkType: hard
-
 "json-stable-stringify-without-jsonify@npm:^1.0.1":
   version: 1.0.1
   resolution: "json-stable-stringify-without-jsonify@npm:1.0.1"
@@ -26469,6 +26448,13 @@ __metadata:
   version: 1.5.0
   resolution: "jsonschema@npm:1.5.0"
   checksum: c24ddb8d741f02efc0da3ad9b597a275f6b595062903d3edbfaa535c3f9c4c98613df68da5cb6635ed9aeab30d658986fea61d7662fc5b2b92840d5a1e21235e
+  languageName: node
+  linkType: hard
+
+"jsonschema@npm:~1.4.1":
+  version: 1.4.1
+  resolution: "jsonschema@npm:1.4.1"
+  checksum: c3422d3fc7d33ff7234a806ffa909bb6fb5d1cd664bea229c64a1785dc04cbccd5fc76cf547c6ab6dd7881dbcaf3540a6a9f925a5956c61a9cd3e23a3c1796ef
   languageName: node
   linkType: hard
 
@@ -27669,7 +27655,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"minimatch@npm:^10.1.1, minimatch@npm:^10.2.3":
+"minimatch@npm:^10.1.1":
   version: 10.2.6
   resolution: "minimatch@npm:10.2.6"
   dependencies:
@@ -35828,7 +35814,14 @@ __metadata:
   languageName: node
   linkType: hard
 
-"yaml@npm:1.10.3, yaml@npm:^1.10.0, yaml@npm:^1.10.2, yaml@npm:^1.7.2":
+"yaml@npm:1.10.2":
+  version: 1.10.2
+  resolution: "yaml@npm:1.10.2"
+  checksum: 5c28b9eb7adc46544f28d9a8d20c5b3cb1215a886609a2fd41f51628d8aaa5878ccd628b755dbcd29f6bb4921bd04ffbc6dcc370689bb96e594e2f9813d2605f
+  languageName: node
+  linkType: hard
+
+"yaml@npm:^1.10.0, yaml@npm:^1.10.2, yaml@npm:^1.7.2":
   version: 1.10.3
   resolution: "yaml@npm:1.10.3"
   checksum: c309ff85a0a569a981d71ab9cf0fef68672a16b9cdf40639d1c3b30034f6cd16ee428602bd6d64ecf006f8c8bee499023cac236538f79898aa99fb5db529a2ed

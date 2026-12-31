@@ -32,7 +32,7 @@
     "ajv": "^6.12.6",
     "amplify-headless-interface": "1.17.8",
     "amplify-util-headless-input": "1.9.19",
-    "aws-cdk-lib": "~2.246.0",
+    "aws-cdk-lib": "~2.189.1",
     "constructs": "^10.0.5",
     "fs-extra": "^8.1.0",
     "lodash": "^4.17.21",
