@@ -95,7 +95,8 @@ function flattenTree(node: StackDriftNode, result: StackDriftNode[] = []): Stack
 }
 
 /**
- * Collect drift blocks — one per drifted resource (CF/template) or per category (local)
+ * Collect drift blocks — one per drifted resource (CF/template) or per category (local).
+ * Template changes inherit the nearest stack category when their ID has no known prefix.
  */
 function collectDriftBlocks(phase1: CloudFormationDriftResults, phase2: TemplateDriftResults, phase3: LocalDriftResults): DriftBlock[] {
   const blocks: DriftBlock[] = [];
@@ -122,18 +123,21 @@ function collectDriftBlocks(phase1: CloudFormationDriftResults, phase2: Template
       parentStackArn?: string,
     ): void => {
       for (const change of changes) {
+        const logicalId = change.LogicalResourceId || 'Unknown';
+        const category = extractCategory(logicalId);
+        const categoryName = category === 'Other' ? fallbackCategory : category;
+
         if (change.ResourceType === 'AWS::CloudFormation::Stack' && change.nestedChanges && change.nestedChanges.length > 0) {
           flattenChanges(
             change.nestedChanges,
-            extractCategory(change.LogicalResourceId!),
+            categoryName,
             change.ChangeSetId || fallbackChangeSetId,
             change.PhysicalResourceId || parentStackArn,
           );
         } else {
-          const resourceCategory = extractCategory(change.LogicalResourceId!);
           blocks.push({
-            categoryName: resourceCategory !== 'Other' ? resourceCategory : fallbackCategory,
-            logicalId: change.LogicalResourceId || 'Unknown',
+            categoryName,
+            logicalId,
             type: 'template',
             templateChange: change,
             changeSetId: change.ChangeSetId || fallbackChangeSetId,
